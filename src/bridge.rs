@@ -39,6 +39,50 @@ impl RainmeterBridge {
         ))
     }
 
+    /// Apply a validated group of existing Rainmeter variables and refresh only the affected measures/meters.
+    pub fn preview_variables(
+        &self,
+        values: &[(String, String)],
+        meters: &[&str],
+    ) -> Result<(), String> {
+        ensure_skin(&self.skin)?;
+        let mut command = String::new();
+        for (key, value) in values {
+            if key.is_empty() || !key.chars().all(|ch| ch.is_ascii_alphanumeric()) {
+                return Err("A setting key contained unsupported characters.".to_string());
+            }
+            if value.contains('"') || value.contains('[') || value.contains(']')
+                || value.contains('\r') || value.contains('\n')
+            {
+                return Err("A setting value contained unsupported Rainmeter command characters.".to_string());
+            }
+            command.push_str(&format!(
+                "[!SetVariable \"{key}\" \"{value}\" \"StretchedClock\"]"
+            ));
+        }
+        for (key, _) in values {
+            match key.as_str() {
+                "TimeFormat" => command.push_str(
+                    "[!UpdateMeasure \"MeasureTime\" \"StretchedClock\"]"
+                ),
+                "DateFormat" => command.push_str(
+                    "[!UpdateMeasure \"MeasureDate\" \"StretchedClock\"]"
+                ),
+                _ => {}
+            }
+        }
+        for meter in meters {
+            if meter.is_empty() || !meter.chars().all(|ch| ch.is_ascii_alphanumeric()) {
+                return Err("A meter name contained unsupported characters.".to_string());
+            }
+            command.push_str(&format!(
+                "[!UpdateMeter \"{meter}\" \"StretchedClock\"]"
+            ));
+        }
+        command.push_str("[!Redraw \"StretchedClock\"]");
+        platform::send_bang(&command)
+    }
+
     /// Send the five existing LiquidGlass.lua controls to Rainmeter without writing to disk.
     pub fn preview_glass_settings(
         &self,

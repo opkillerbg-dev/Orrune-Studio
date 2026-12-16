@@ -2,11 +2,12 @@
 
 mod bridge;
 mod config;
+mod fonts;
 
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
 use chrono::Local;
-use slint::{ComponentHandle, Image, Rgba8Pixel, SharedPixelBuffer, Timer, TimerMode};
+use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, Timer, TimerMode, VecModel};
 
 slint::include_modules!();
 
@@ -31,9 +32,45 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         glass_warmth: 65,
         light_angle: 65,
         sheen_power: 55,
+        clock_font: "Turb0lence Expanded".to_string(),
+        date_font: "Segoe UI".to_string(),
+        date_size: 12.0,
+        clock_font_weight: 400,
+        date_font_weight: 600,
+        clock_character_spacing: 2.0,
+        date_character_spacing: 2.4,
+        time_format: "%#I:%M".to_string(),
+        date_format: "%A, %B %#d".to_string(),
+        date_case: "Upper".to_string(),
+        show_date: true,
     });
 
     let hsv_state = Rc::new(RefCell::new(rgb_to_hsv(settings.glass_rgb)));
+    let required_fonts = vec![settings.clock_font.clone(), settings.date_font.clone()];
+    let font_catalog = Rc::new(fonts::available_fonts(
+        skin.as_ref().map(|skin| skin.root.as_path()),
+        &required_fonts,
+    ));
+    ui.set_font_options(ModelRc::new(VecModel::from(
+        font_catalog.iter().map(|name| SharedString::from(name.as_str())).collect::<Vec<_>>()
+    )));
+    ui.set_font_count(font_catalog.len() as i32);
+    ui.set_visible_font_count(font_catalog.len() as i32);
+    ui.set_font_target("Clock".into());
+    ui.set_clock_font(settings.clock_font.clone().into());
+    ui.set_date_font(settings.date_font.clone().into());
+    ui.set_current_font(settings.clock_font.clone().into());
+    ui.set_clock_font_weight(settings.clock_font_weight);
+    ui.set_date_font_weight(settings.date_font_weight);
+    ui.set_font_weight(settings.clock_font_weight);
+    ui.set_date_size(settings.date_size);
+    ui.set_clock_tracking(settings.clock_character_spacing);
+    ui.set_date_tracking(settings.date_character_spacing);
+    ui.set_font_tracking(settings.clock_character_spacing);
+    ui.set_time_format(time_format_label(&settings.time_format).into());
+    ui.set_date_format(date_format_label(&settings.date_format).into());
+    ui.set_date_case(settings.date_case.clone().into());
+    ui.set_show_date(settings.show_date);
     ui.set_clock_size(settings.clock_size);
     ui.set_preview_time(Local::now().format("%H:%M").to_string().into());
     ui.set_glass_clarity(f32::from(settings.glass_clarity));
@@ -67,6 +104,271 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_active_page(page);
             }
+        });
+    }
+
+    {
+        let font_catalog = font_catalog.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_font_search_changed(move |query| {
+            if let Some(ui) = ui_weak.upgrade() {
+                set_font_options_model(&ui, &font_catalog, &query);
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_font_target_changed(move |target| {
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_font_target(target.clone().into());
+                if target == "Date" {
+                    ui.set_current_font(ui.get_date_font());
+                    ui.set_font_weight(ui.get_date_font_weight());
+                    ui.set_font_tracking(ui.get_date_tracking());
+                } else {
+                    ui.set_current_font(ui.get_clock_font());
+                    ui.set_font_weight(ui.get_clock_font_weight());
+                    ui.set_font_tracking(ui.get_clock_tracking());
+                }
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_font_selected(move |font| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let target = ui.get_font_target().to_string();
+            let selected = font.to_string();
+            let (key, meter) = if target == "Date" {
+                ("DateFont", "MeterDate")
+            } else {
+                ("ClockFont", "MeterClock")
+            };
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![(key.to_string(), selected.clone())],
+                &[meter],
+                &ui_weak,
+                "Font family retained by Rainmeter.",
+            );
+            ui.set_current_font(selected.clone().into());
+            if target == "Date" {
+                ui.set_date_font(selected.into());
+            } else {
+                ui.set_clock_font(selected.into());
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_weight_selected(move |weight| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let target = ui.get_font_target().to_string();
+            let (key, meter) = if target == "Date" {
+                ("DateFontWeight", "MeterDate")
+            } else {
+                ("ClockFontWeight", "MeterClock")
+            };
+            let weight = weight.clamp(100, 900);
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![(key.to_string(), weight.to_string())],
+                &[meter],
+                &ui_weak,
+                "Font weight retained by Rainmeter.",
+            );
+            ui.set_font_weight(weight);
+            if target == "Date" {
+                ui.set_date_font_weight(weight);
+            } else {
+                ui.set_clock_font_weight(weight);
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_size_preview(move |value| {
+            let value = value.round().clamp(8.0, 42.0) as u8;
+            preview_setting_group(
+                &bridge,
+                vec![("DateSize".to_string(), value.to_string())],
+                &["MeterDate"],
+                &ui_weak,
+                "Previewing date size.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_size_commit(move |value| {
+            let value = value.round().clamp(8.0, 42.0) as u8;
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("DateSize".to_string(), value.to_string())],
+                &["MeterDate"],
+                &ui_weak,
+                "Date size retained by Rainmeter.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_clock_tracking_preview(move |value| {
+            let value = value.clamp(0.0, 8.0);
+            preview_setting_group(
+                &bridge,
+                vec![("ClockCharacterSpacing".to_string(), format!("{value:.1}"))],
+                &["MeterClock"],
+                &ui_weak,
+                "Previewing clock letter spacing.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_clock_tracking_commit(move |value| {
+            let value = value.clamp(0.0, 8.0);
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("ClockCharacterSpacing".to_string(), format!("{value:.1}"))],
+                &["MeterClock"],
+                &ui_weak,
+                "Clock letter spacing retained by Rainmeter.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_tracking_preview(move |value| {
+            let value = value.clamp(0.0, 8.0);
+            preview_setting_group(
+                &bridge,
+                vec![("DateCharacterSpacing".to_string(), format!("{value:.1}"))],
+                &["MeterDate"],
+                &ui_weak,
+                "Previewing date letter spacing.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_tracking_commit(move |value| {
+            let value = value.clamp(0.0, 8.0);
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("DateCharacterSpacing".to_string(), format!("{value:.1}"))],
+                &["MeterDate"],
+                &ui_weak,
+                "Date letter spacing retained by Rainmeter.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_time_format_selected(move |format_label| {
+            let Some(format) = time_format_value(&format_label) else { return };
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("TimeFormat".to_string(), format.to_string())],
+                &["MeterClock"],
+                &ui_weak,
+                "Time format retained by Rainmeter.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_time_format(format_label.into());
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_format_selected(move |format_label| {
+            let Some(format) = date_format_value(&format_label) else { return };
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("DateFormat".to_string(), format.to_string())],
+                &["MeterDate"],
+                &ui_weak,
+                "Date format retained by Rainmeter.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_date_format(format_label.into());
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_case_selected(move |date_case| {
+            if !matches!(date_case.as_str(), "Upper" | "None" | "Proper" | "Lower") {
+                return;
+            }
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("DateCase".to_string(), date_case.clone())],
+                &["MeterDate"],
+                &ui_weak,
+                "Date letter case retained by Rainmeter.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_date_case(date_case.into());
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_toggle_show_date(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let show_date = !ui.get_show_date();
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("ShowDate".to_string(), if show_date { "1" } else { "0" }.to_string())],
+                &["MeterDate"],
+                &ui_weak,
+                "Date visibility retained by Rainmeter.",
+            );
+            ui.set_show_date(show_date);
         });
     }
 
@@ -306,6 +608,94 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     ui.run()?;
     Ok(())
+}
+
+fn set_font_options_model(ui: &MainWindow, catalog: &[String], query: &str) {
+    let query = query.trim().to_lowercase();
+    let options = catalog
+        .iter()
+        .filter(|name| query.is_empty() || name.to_lowercase().contains(&query))
+        .take(400)
+        .map(|name| SharedString::from(name.as_str()))
+        .collect::<Vec<_>>();
+    let count = options.len() as i32;
+    ui.set_font_options(ModelRc::new(VecModel::from(options)));
+    ui.set_visible_font_count(count);
+}
+
+fn preview_setting_group(
+    bridge: &Rc<RefCell<bridge::RainmeterBridge>>,
+    updates: Vec<(String, String)>,
+    meters: &[&str],
+    ui_weak: &slint::Weak<MainWindow>,
+    success_message: &str,
+) {
+    let result = bridge.borrow().preview_variables(&updates, meters);
+    if let Some(ui) = ui_weak.upgrade() {
+        match result {
+            Ok(()) => ui.set_footer_status(success_message.into()),
+            Err(error) => ui.set_footer_status(error.into()),
+        }
+    }
+}
+
+fn commit_setting_group(
+    bridge: &Rc<RefCell<bridge::RainmeterBridge>>,
+    skin: &Option<config::SkinConfig>,
+    updates: Vec<(String, String)>,
+    meters: &[&str],
+    ui_weak: &slint::Weak<MainWindow>,
+    success_message: &str,
+) {
+    let persist_result = skin
+        .as_ref()
+        .ok_or_else(|| "StretchedClock skin folder was not found.".to_string())
+        .and_then(|skin| skin.persist_values(&updates).map_err(|error| error.to_string()));
+    let preview_result = bridge.borrow().preview_variables(&updates, meters);
+    if let Some(ui) = ui_weak.upgrade() {
+        match (persist_result, preview_result) {
+            (Ok(()), Ok(())) => ui.set_footer_status(success_message.into()),
+            (Err(error), Ok(())) => ui.set_footer_status(format!("Live preview updated; Variables.inc write failed: {error}").into()),
+            (Ok(()), Err(error)) => ui.set_footer_status(format!("Settings retained; Rainmeter update failed: {error}").into()),
+            (Err(save_error), Err(preview_error)) => ui.set_footer_status(format!("Save failed: {save_error} · Rainmeter update failed: {preview_error}").into()),
+        }
+    }
+}
+
+fn time_format_label(format: &str) -> &'static str {
+    match format {
+        "%I:%M" => "12H PAD",
+        "%H:%M" => "24H",
+        _ => "12H",
+    }
+}
+
+fn time_format_value(label: &str) -> Option<&'static str> {
+    match label {
+        "12H" => Some("%#I:%M"),
+        "12H PAD" => Some("%I:%M"),
+        "24H" => Some("%H:%M"),
+        _ => None,
+    }
+}
+
+fn date_format_label(format: &str) -> &'static str {
+    match format {
+        "%a, %b %#d" => "SHORT",
+        "%d.%m.%Y" => "NUMERIC",
+        "%A" => "DAY",
+        _ => "LONG",
+    }
+}
+
+fn date_format_value(label: &str) -> Option<&'static str> {
+    match label {
+        "LONG" => Some("%A, %B %#d"),
+        "SHORT" => Some("%a, %b %#d"),
+        "NUMERIC" => Some("%d.%m.%Y"),
+        "DAY" => Some("%A"),
+        _ => None,
+    }
 }
 
 fn generate_color_wheel() -> Image {

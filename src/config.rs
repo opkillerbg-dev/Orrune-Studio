@@ -11,7 +11,7 @@ pub struct SkinConfig {
     pub variables_file: PathBuf,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone)]
 pub struct InitialSettings {
     pub clock_size: f32,
     pub glass_rgb: (u8, u8, u8),
@@ -20,6 +20,17 @@ pub struct InitialSettings {
     pub glass_warmth: u8,
     pub light_angle: u8,
     pub sheen_power: u8,
+    pub clock_font: String,
+    pub date_font: String,
+    pub date_size: f32,
+    pub clock_font_weight: i32,
+    pub date_font_weight: i32,
+    pub clock_character_spacing: f32,
+    pub date_character_spacing: f32,
+    pub time_format: String,
+    pub date_format: String,
+    pub date_case: String,
+    pub show_date: bool,
 }
 
 impl SkinConfig {
@@ -58,6 +69,17 @@ impl SkinConfig {
                 .unwrap_or(65)
                 .min(180),
             sheen_power: parse_percent(values.get("SheenPower"), 55),
+            clock_font: values.get("ClockFont").cloned().unwrap_or_else(|| "Turb0lence Expanded".to_string()),
+            date_font: values.get("DateFont").cloned().unwrap_or_else(|| "Segoe UI".to_string()),
+            date_size: parse_float(values.get("DateSize"), 12.0).clamp(8.0, 42.0),
+            clock_font_weight: parse_integer(values.get("ClockFontWeight"), 400).clamp(100, 900),
+            date_font_weight: parse_integer(values.get("DateFontWeight"), 600).clamp(100, 900),
+            clock_character_spacing: parse_float(values.get("ClockCharacterSpacing"), 2.0).clamp(0.0, 8.0),
+            date_character_spacing: parse_float(values.get("DateCharacterSpacing"), 2.4).clamp(0.0, 8.0),
+            time_format: values.get("TimeFormat").cloned().unwrap_or_else(|| "%#I:%M".to_string()),
+            date_format: values.get("DateFormat").cloned().unwrap_or_else(|| "%A, %B %#d".to_string()),
+            date_case: values.get("DateCase").cloned().unwrap_or_else(|| "Upper".to_string()),
+            show_date: values.get("ShowDate").and_then(|value| value.parse::<u8>().ok()).unwrap_or(1) != 0,
         }
     }
 
@@ -117,6 +139,14 @@ fn parse_variables(text: &str) -> HashMap<String, String> {
 
 fn parse_channel(value: Option<&String>, fallback: u8) -> u8 {
     value.and_then(|v| v.parse::<u8>().ok()).unwrap_or(fallback)
+}
+
+fn parse_float(value: Option<&String>, fallback: f32) -> f32 {
+    value.and_then(|v| v.parse::<f32>().ok()).filter(|v| v.is_finite()).unwrap_or(fallback)
+}
+
+fn parse_integer(value: Option<&String>, fallback: i32) -> i32 {
+    value.and_then(|v| v.parse::<i32>().ok()).unwrap_or(fallback)
 }
 
 fn parse_percent(value: Option<&String>, fallback: u8) -> u8 {

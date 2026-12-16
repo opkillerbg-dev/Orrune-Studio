@@ -1,4 +1,4 @@
-import { AboutSlint, Button, LineEdit, Slider } from "std-widgets.slint";
+import { AboutSlint, Button, ComboBox, LineEdit, Slider } from "std-widgets.slint";
 
 component NavItem inherits Rectangle {
     in property <string> label;
@@ -15,6 +15,27 @@ component NavItem inherits Rectangle {
         font-size: 14px; font-weight: root.active-page == root.page-id ? 600 : 400;
     }
     TouchArea { width: 100%; height: 100%; clicked => { root.selected(root.page-id); } }
+}
+
+component OptionChip inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected: false;
+    callback clicked();
+    height: 30px;
+    border-radius: 8px;
+    background: root.selected ? #2b4034 : #19231e;
+    border-width: 1px;
+    border-color: root.selected ? #698c75 : #29372f;
+    Text {
+        width: 100%; height: 100%;
+        text: root.label;
+        color: root.selected ? #e8f2eb : #a5b0a8;
+        font-size: 10px;
+        font-weight: root.selected ? 700 : 500;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    TouchArea { width: 100%; height: 100%; clicked => { root.clicked(); } }
 }
 
 component ColorWheel inherits Rectangle {
@@ -72,7 +93,42 @@ export component MainWindow inherits Window {
     in-out property <float> glass-warmth: 65;
     in-out property <float> light-angle: 65;
     in-out property <float> sheen-power: 55;
+
+    in property <[string]> font-options: [];
+    in-out property <int> font-count: 0;
+    in-out property <int> visible-font-count: 0;
+    in-out property <string> font-target: "Clock";
+    in-out property <string> font-search: "";
+    in-out property <string> current-font: "";
+    in-out property <string> clock-font: "";
+    in-out property <string> date-font: "";
+    in-out property <int> font-weight: 400;
+    in-out property <int> clock-font-weight: 400;
+    in-out property <int> date-font-weight: 600;
+    in-out property <float> date-size: 12;
+    in-out property <float> clock-tracking: 2;
+    in-out property <float> date-tracking: 2.4;
+    in-out property <float> font-tracking: 2;
+    in-out property <string> time-format: "12H";
+    in-out property <string> date-format: "LONG";
+    in-out property <string> date-case: "Upper";
+    in-out property <bool> show-date: true;
+
     callback page-selected(string);
+    callback font-search-changed(string);
+    callback font-target-changed(string);
+    callback font-selected(string);
+    callback weight-selected(int);
+    callback date-size-preview(float);
+    callback date-size-commit(float);
+    callback clock-tracking-preview(float);
+    callback clock-tracking-commit(float);
+    callback date-tracking-preview(float);
+    callback date-tracking-commit(float);
+    callback time-format-selected(string);
+    callback date-format-selected(string);
+    callback date-case-selected(string);
+    callback toggle-show-date();
     callback size-preview(float);
     callback size-commit(float);
     callback apply-color(string);
@@ -107,7 +163,7 @@ export component MainWindow inherits Window {
             NavItem { x: 14px; y: 382px; width: 192px; label: "Presets"; page-id: "presets"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             Rectangle { x: 22px; y: parent.height - 76px; width: 176px; height: 1px; background: #25312b; }
             Text { x: 25px; y: parent.height - 56px; text: "ORRUNE STUDIO"; color: #86938b; font-size: 10px; letter-spacing: 1px; }
-            Text { x: 25px; y: parent.height - 37px; text: "Phase 02 · Appearance"; color: #5f6b64; font-size: 10px; }
+            Text { x: 25px; y: parent.height - 37px; text: "Phase 03 · Typography"; color: #5f6b64; font-size: 10px; }
         }
 
         if root.active-page == "overview": Rectangle {
@@ -241,7 +297,171 @@ export component MainWindow inherits Window {
             Text { x: 36px; y: 699px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
         }
 
-        if root.active-page != "overview" && root.active-page != "appearance": Rectangle {
+
+        if root.active-page == "typography": Rectangle {
+            x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
+            Text {
+                x: 36px; y: 30px;
+                text: "TYPE SYSTEM  /  FONT & FORMATTING";
+                color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px;
+            }
+            Text { x: 36px; y: 53px; text: "Typography"; color: #f0f4f0; font-size: 31px; font-weight: 600; }
+            Text { x: 36px; y: 97px; text: "Tune the clock and date independently."; color: #929e96; font-size: 13px; }
+
+            Rectangle {
+                x: 36px; y: 145px; width: 785px; height: 194px;
+                border-radius: 18px; background: #141d18;
+                border-width: 1px; border-color: #29372f;
+                Text {
+                    x: 20px; y: 15px; text: "FONT FAMILY";
+                    color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+                }
+                OptionChip {
+                    x: 20px; y: 43px; width: 116px;
+                    label: "CLOCK"; selected: root.font-target == "Clock";
+                    clicked => { root.font-target-changed("Clock"); }
+                }
+                OptionChip {
+                    x: 144px; y: 43px; width: 116px;
+                    label: "DATE"; selected: root.font-target == "Date";
+                    clicked => { root.font-target-changed("Date"); }
+                }
+                LineEdit {
+                    x: 278px; y: 42px; width: 290px; height: 32px;
+                    text <=> root.font-search;
+                    placeholder-text: "Search installed and bundled fonts";
+                    input-type: search;
+                    edited(value) => { root.font-search-changed(value); }
+                }
+                Text {
+                    x: 585px; y: 48px; width: 175px;
+                    text: root.visible-font-count + " of " + root.font-count + " fonts";
+                    color: #8e9c93; font-size: 10px; horizontal-alignment: right;
+                }
+                ComboBox {
+                    x: 20px; y: 88px; width: 360px; height: 37px;
+                    model: root.font-options;
+                    current-value: root.current-font;
+                    selected(value) => { root.font-selected(value); }
+                }
+                Rectangle {
+                    x: 397px; y: 87px; width: 365px; height: 66px;
+                    border-radius: 10px; background: #101814;
+                    border-width: 1px; border-color: #26352d;
+                    Text {
+                        x: 15px; y: 7px; text: "LIVE TYPE SAMPLE";
+                        color: #819087; font-size: 8px; font-weight: 700; letter-spacing: 1.2px;
+                    }
+                    Text {
+                        x: 15px; y: 26px; width: 335px; height: 32px;
+                        text: root.font-target == "Date" ? "WEDNESDAY, DECEMBER 17" : "11:09";
+                        color: #dce8df;
+                        font-size: root.font-target == "Date" ? 14px : 26px;
+                        font-weight: root.font-weight;
+                        font-family: root.current-font;
+                        letter-spacing: root.font-tracking * 1px;
+                        vertical-alignment: center;
+                    }
+                }
+                Text {
+                    x: 20px; y: 139px; text: "WEIGHT";
+                    color: #819087; font-size: 8px; font-weight: 700; letter-spacing: 1.1px;
+                }
+                OptionChip { x: 86px; y: 132px; width: 76px; label: "300"; selected: root.font-weight == 300; clicked => { root.weight-selected(300); } }
+                OptionChip { x: 168px; y: 132px; width: 76px; label: "400"; selected: root.font-weight == 400; clicked => { root.weight-selected(400); } }
+                OptionChip { x: 250px; y: 132px; width: 76px; label: "500"; selected: root.font-weight == 500; clicked => { root.weight-selected(500); } }
+                OptionChip { x: 332px; y: 132px; width: 76px; label: "600"; selected: root.font-weight == 600; clicked => { root.weight-selected(600); } }
+                OptionChip { x: 414px; y: 132px; width: 76px; label: "700"; selected: root.font-weight == 700; clicked => { root.weight-selected(700); } }
+                OptionChip { x: 496px; y: 132px; width: 76px; label: "800"; selected: root.font-weight == 800; clicked => { root.weight-selected(800); } }
+                Text {
+                    x: 20px; y: 171px; width: 735px;
+                    text: "The list combines installed Windows fonts and fonts bundled with StretchedClock.";
+                    color: #718078; font-size: 9px;
+                }
+            }
+
+            Rectangle {
+                x: 36px; y: 359px; width: 785px; height: 166px;
+                border-radius: 18px; background: #141d18;
+                border-width: 1px; border-color: #29372f;
+                Text {
+                    x: 20px; y: 15px; text: "SIZE & CHARACTER SPACING";
+                    color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+                }
+
+                Text { x: 20px; y: 48px; text: "CLOCK SIZE"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 345px; y: 45px; width: 35px; text: round(root.clock-size) + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 20px; y: 66px; width: 360px; height: 21px;
+                    minimum: 110; maximum: 320; value <=> root.clock-size;
+                    changed(value) => { root.size-preview(value); }
+                    released(value) => { root.size-commit(value); }
+                }
+
+                Text { x: 20px; y: 101px; text: "DATE SIZE"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 345px; y: 98px; width: 35px; text: round(root.date-size) + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 20px; y: 119px; width: 360px; height: 21px;
+                    minimum: 8; maximum: 42; value <=> root.date-size;
+                    changed(value) => { root.date-size-preview(value); }
+                    released(value) => { root.date-size-commit(value); }
+                }
+
+                Text { x: 420px; y: 48px; text: "CLOCK LETTER SPACING"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 744px; y: 45px; width: 36px; text: round(root.clock-tracking * 10) / 10 + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 420px; y: 66px; width: 360px; height: 21px;
+                    minimum: 0; maximum: 8; value <=> root.clock-tracking;
+                    changed(value) => { root.clock-tracking-preview(value); }
+                    released(value) => { root.clock-tracking-commit(value); }
+                }
+
+                Text { x: 420px; y: 101px; text: "DATE LETTER SPACING"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 744px; y: 98px; width: 36px; text: round(root.date-tracking * 10) / 10 + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 420px; y: 119px; width: 360px; height: 21px;
+                    minimum: 0; maximum: 8; value <=> root.date-tracking;
+                    changed(value) => { root.date-tracking-preview(value); }
+                    released(value) => { root.date-tracking-commit(value); }
+                }
+            }
+
+            Rectangle {
+                x: 36px; y: 545px; width: 785px; height: 142px;
+                border-radius: 18px; background: #141d18;
+                border-width: 1px; border-color: #29372f;
+                Text {
+                    x: 20px; y: 13px; text: "TIME & DATE FORMATTING";
+                    color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+                }
+                Text { x: 20px; y: 42px; text: "TIME"; color: #819087; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+                OptionChip { x: 86px; y: 35px; width: 100px; label: "12H"; selected: root.time-format == "12H"; clicked => { root.time-format-selected("12H"); } }
+                OptionChip { x: 192px; y: 35px; width: 100px; label: "12H PAD"; selected: root.time-format == "12H PAD"; clicked => { root.time-format-selected("12H PAD"); } }
+                OptionChip { x: 298px; y: 35px; width: 100px; label: "24H"; selected: root.time-format == "24H"; clicked => { root.time-format-selected("24H"); } }
+
+                Text { x: 20px; y: 80px; text: "DATE"; color: #819087; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+                OptionChip { x: 86px; y: 73px; width: 100px; label: "LONG"; selected: root.date-format == "LONG"; clicked => { root.date-format-selected("LONG"); } }
+                OptionChip { x: 192px; y: 73px; width: 100px; label: "SHORT"; selected: root.date-format == "SHORT"; clicked => { root.date-format-selected("SHORT"); } }
+                OptionChip { x: 298px; y: 73px; width: 100px; label: "NUMERIC"; selected: root.date-format == "NUMERIC"; clicked => { root.date-format-selected("NUMERIC"); } }
+                OptionChip { x: 404px; y: 73px; width: 100px; label: "DAY"; selected: root.date-format == "DAY"; clicked => { root.date-format-selected("DAY"); } }
+
+                Text { x: 20px; y: 118px; text: "CASE"; color: #819087; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
+                OptionChip { x: 86px; y: 111px; width: 88px; label: "UPPER"; selected: root.date-case == "Upper"; clicked => { root.date-case-selected("Upper"); } }
+                OptionChip { x: 180px; y: 111px; width: 88px; label: "NONE"; selected: root.date-case == "None"; clicked => { root.date-case-selected("None"); } }
+                OptionChip { x: 274px; y: 111px; width: 88px; label: "PROPER"; selected: root.date-case == "Proper"; clicked => { root.date-case-selected("Proper"); } }
+                OptionChip { x: 368px; y: 111px; width: 88px; label: "LOWER"; selected: root.date-case == "Lower"; clicked => { root.date-case-selected("Lower"); } }
+
+                OptionChip {
+                    x: 624px; y: 111px; width: 138px; height: 30px;
+                    label: root.show-date ? "DATE ON" : "DATE OFF";
+                    selected: root.show-date;
+                    clicked => { root.toggle-show-date(); }
+                }
+            }
+            Text { x: 36px; y: 704px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+        }
+
+        if root.active-page != "overview" && root.active-page != "appearance" && root.active-page != "typography": Rectangle {
             x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
             Text { x: 36px; y: 30px; text: "ORRUNE STUDIO  /  WORKSPACE"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
             Text { x: 36px; y: 53px; text: root.active-page; color: #f0f4f0; font-size: 31px; font-weight: 600; }
@@ -251,7 +471,7 @@ export component MainWindow inherits Window {
                 Text { x: 28px; y: 30px; text: "THIS WORKSPACE IS NEXT IN THE BUILD"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
                 Text {
                     x: 28px; y: 68px; width: 700px;
-                    text: "The navigation is connected. This editor will be implemented after the Appearance controls are tested against your Rainmeter clock.";
+                    text: "This workspace is in the next development phase. The active clock, Appearance editor and Typography controls continue to work independently.";
                     color: #9aa79f; font-size: 13px; wrap: word-wrap;
                 }
             }
@@ -270,6 +490,6 @@ export component AboutDialog inherits Window {
         Text { x: 28px; y: 58px; text: "A lightweight control studio for your Rainmeter clock."; color: #a4b1a8; font-size: 12px; }
         Text { x: 28px; y: 105px; text: "Made with Slint"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
         AboutSlint { x: 28px; y: 130px; width: 180px; height: 54px; }
-        Text { x: 28px; y: 218px; text: "Phase 02 · Appearance"; color: #718078; font-size: 10px; }
+        Text { x: 28px; y: 218px; text: "Phase 03 · Typography"; color: #718078; font-size: 10px; }
     }
 }
