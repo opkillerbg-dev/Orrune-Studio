@@ -31,8 +31,6 @@ export component MainWindow inherits Window {
     title: "Orrune Studio";
     width: 1080px;
     height: 740px;
-    min-width: 980px;
-    min-height: 680px;
     background: #0b100e;
 
     in-out property <float> clock-size: 195;
@@ -142,14 +140,14 @@ export component MainWindow inherits Window {
             }
             Rectangle {
                 x: 22px;
-                y: 100% - 76px;
+                y: parent.height - 76px;
                 width: 176px;
                 height: 1px;
                 background: #25312b;
             }
             Text {
                 x: 25px;
-                y: 100% - 56px;
+                y: parent.height - 56px;
                 text: "ORRUNE STUDIO";
                 color: #86938b;
                 font-size: 10px;
@@ -157,7 +155,7 @@ export component MainWindow inherits Window {
             }
             Text {
                 x: 25px;
-                y: 100% - 37px;
+                y: parent.height - 37px;
                 text: "Phase 01 · Preview build";
                 color: #5f6b64;
                 font-size: 10px;
