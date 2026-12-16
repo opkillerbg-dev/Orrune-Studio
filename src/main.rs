@@ -342,7 +342,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             commit_setting_group(
                 &bridge,
                 &skin,
-                vec![("DateCase".to_string(), date_case.clone())],
+                vec![("DateCase".to_string(), date_case.to_string())],
                 &["MeterDate"],
                 &ui_weak,
                 "Date letter case retained by Rainmeter.",
