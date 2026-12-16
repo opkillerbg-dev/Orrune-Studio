@@ -2,502 +2,274 @@ import { AboutSlint, Button, LineEdit, Slider } from "std-widgets.slint";
 
 component NavItem inherits Rectangle {
     in property <string> label;
-    in property <bool> active: false;
-    callback selected();
-
+    in property <string> page-id;
+    in property <string> active-page;
+    callback selected(string);
     height: 42px;
-    background: active ? #26342e : transparent;
+    background: root.active-page == root.page-id ? #263a30 : transparent;
     border-radius: 9px;
-
     Text {
-        x: 14px;
-        y: 0px;
-        height: parent.height;
-        vertical-alignment: center;
+        x: 14px; y: 0px; height: parent.height; vertical-alignment: center;
         text: root.label;
-        color: root.active ? #e8f2eb : #89938c;
-        font-size: 14px;
-        font-weight: root.active ? 600 : 400;
+        color: root.active-page == root.page-id ? #edf5ef : #89958d;
+        font-size: 14px; font-weight: root.active-page == root.page-id ? 600 : 400;
     }
+    TouchArea { width: 100%; height: 100%; clicked => { root.selected(root.page-id); } }
+}
 
-    TouchArea {
-        width: 100%;
-        height: 100%;
-        clicked => { root.selected(); }
+component ColorWheel inherits Rectangle {
+    in property <image> wheel-image;
+    in property <float> marker-x: 0.84;
+    in property <float> marker-y: 0.40;
+    callback changed(float, float);
+    callback committed();
+    background: transparent;
+    Image { width: 100%; height: 100%; source: root.wheel-image; }
+    Rectangle {
+        x: root.marker-x * root.width - 8px; y: root.marker-y * root.height - 8px;
+        width: 16px; height: 16px; border-radius: 8px;
+        background: transparent; border-width: 2px; border-color: white;
+    }
+    Rectangle {
+        x: root.marker-x * root.width - 3px; y: root.marker-y * root.height - 3px;
+        width: 6px; height: 6px; border-radius: 3px; background: white;
+    }
+    area := TouchArea {
+        width: 100%; height: 100%;
+        moved => {
+            if (area.pressed) {
+                root.changed(area.mouse-x / area.width, area.mouse-y / area.height);
+            }
+        }
+        clicked => {
+            root.changed(area.mouse-x / area.width, area.mouse-y / area.height);
+            root.committed();
+        }
     }
 }
 
 export component MainWindow inherits Window {
     title: "Orrune Studio";
-    width: 1080px;
-    height: 740px;
-    background: #0b100e;
-
+    width: 1080px; height: 740px; background: #0b100e;
+    in-out property <string> active-page: "overview";
     in-out property <float> clock-size: 195;
     in-out property <string> color-hex: "#B9E8FF";
+    in-out property <string> color-r-text: "185";
+    in-out property <string> color-g-text: "232";
+    in-out property <string> color-b-text: "255";
+    in-out property <float> color-brightness: 100;
+    in-out property <float> color-marker-x: 0.78;
+    in-out property <float> color-marker-y: 0.50;
+    in property <image> wheel-image;
     in-out property <color> preview-color: #B9E8FF;
     in-out property <string> preview-time: "12:45";
     in-out property <string> connection-status: "Checking Rainmeter…";
     in-out property <string> connection-detail: "Looking for your StretchedClock skin folder.";
     in-out property <bool> is-connected: false;
     in-out property <string> footer-status: "Ready";
-
+    in-out property <float> glass-clarity: 38;
+    in-out property <float> glass-gloss: 82;
+    in-out property <float> glass-warmth: 65;
+    in-out property <float> light-angle: 65;
+    in-out property <float> sheen-power: 55;
+    callback page-selected(string);
     callback size-preview(float);
     callback size-commit(float);
     callback apply-color(string);
+    callback apply-rgb(string, string, string);
+    callback wheel-changed(float, float);
+    callback wheel-committed();
+    callback brightness-preview(float);
+    callback brightness-commit(float);
+    callback glass-preview(float, float, float, float, float);
+    callback glass-commit(float, float, float, float, float);
     callback reconnect();
     callback about-slint();
 
     Rectangle {
-        width: 100%;
-        height: 100%;
-        background: #0b100e;
-
-        // Left navigation rail
+        width: 100%; height: 100%; background: #0b100e;
         Rectangle {
-            x: 0px;
-            y: 0px;
-            width: 220px;
-            height: 100%;
-            background: #101714;
-            border-width: 1px;
-            border-color: #1c2822;
-
+            x: 0px; y: 0px; width: 220px; height: 100%;
+            background: #101714; border-width: 1px; border-color: #1c2822;
             Rectangle {
-                x: 24px;
-                y: 26px;
-                width: 34px;
-                height: 34px;
-                border-radius: 11px;
-                background: #c3e8d1;
-                Text {
-                    text: "O";
-                    color: #102018;
-                    font-size: 21px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                    width: 100%;
-                    height: 100%;
-                }
+                x: 24px; y: 26px; width: 34px; height: 34px; border-radius: 11px; background: #c3e8d1;
+                Text { text: "O"; color: #102018; font-size: 21px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
             }
-            Text {
-                x: 70px;
-                y: 24px;
-                text: "ORRUNE";
-                color: #edf4ef;
-                font-size: 18px;
-                font-weight: 700;
-                letter-spacing: 2px;
-            }
-            Text {
-                x: 70px;
-                y: 47px;
-                text: "DESKTOP STUDIO";
-                color: #75847b;
-                font-size: 9px;
-                letter-spacing: 1.5px;
-            }
-            Rectangle {
-                x: 22px;
-                y: 86px;
-                width: 176px;
-                height: 1px;
-                background: #25312b;
-            }
-            Text {
-                x: 25px;
-                y: 111px;
-                text: "WORKSPACE";
-                color: #718078;
-                font-size: 10px;
-                font-weight: 700;
-                letter-spacing: 1.5px;
-            }
-            NavItem {
-                x: 14px; y: 142px; width: 192px;
-                label: "Overview"; active: true;
-            }
-            NavItem {
-                x: 14px; y: 190px; width: 192px;
-                label: "Appearance"; active: false;
-            }
-            NavItem {
-                x: 14px; y: 238px; width: 192px;
-                label: "Typography"; active: false;
-            }
-            NavItem {
-                x: 14px; y: 286px; width: 192px;
-                label: "Layout"; active: false;
-            }
-            NavItem {
-                x: 14px; y: 334px; width: 192px;
-                label: "Effects"; active: false;
-            }
-            NavItem {
-                x: 14px; y: 382px; width: 192px;
-                label: "Presets"; active: false;
-            }
-            Rectangle {
-                x: 22px;
-                y: parent.height - 76px;
-                width: 176px;
-                height: 1px;
-                background: #25312b;
-            }
-            Text {
-                x: 25px;
-                y: parent.height - 56px;
-                text: "ORRUNE STUDIO";
-                color: #86938b;
-                font-size: 10px;
-                letter-spacing: 1px;
-            }
-            Text {
-                x: 25px;
-                y: parent.height - 37px;
-                text: "Phase 01 · Preview build";
-                color: #5f6b64;
-                font-size: 10px;
-            }
+            Text { x: 70px; y: 24px; text: "ORRUNE"; color: #edf4ef; font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+            Text { x: 70px; y: 47px; text: "DESKTOP STUDIO"; color: #75847b; font-size: 9px; letter-spacing: 1.5px; }
+            Rectangle { x: 22px; y: 86px; width: 176px; height: 1px; background: #25312b; }
+            Text { x: 25px; y: 111px; text: "WORKSPACE"; color: #718078; font-size: 10px; font-weight: 700; letter-spacing: 1.5px; }
+            NavItem { x: 14px; y: 142px; width: 192px; label: "Overview"; page-id: "overview"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
+            NavItem { x: 14px; y: 190px; width: 192px; label: "Appearance"; page-id: "appearance"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
+            NavItem { x: 14px; y: 238px; width: 192px; label: "Typography"; page-id: "typography"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
+            NavItem { x: 14px; y: 286px; width: 192px; label: "Layout"; page-id: "layout"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
+            NavItem { x: 14px; y: 334px; width: 192px; label: "Effects"; page-id: "effects"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
+            NavItem { x: 14px; y: 382px; width: 192px; label: "Presets"; page-id: "presets"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
+            Rectangle { x: 22px; y: parent.height - 76px; width: 176px; height: 1px; background: #25312b; }
+            Text { x: 25px; y: parent.height - 56px; text: "ORRUNE STUDIO"; color: #86938b; font-size: 10px; letter-spacing: 1px; }
+            Text { x: 25px; y: parent.height - 37px; text: "Phase 02 · Appearance"; color: #5f6b64; font-size: 10px; }
         }
 
-        // Main content
-        Rectangle {
-            x: 220px;
-            y: 0px;
-            width: 860px;
-            height: 100%;
-            background: #0b100e;
-
-            Text {
-                x: 36px;
-                y: 30px;
-                text: "DESKTOP EXPERIENCE  /  CLOCK CONTROL";
-                color: #809087;
-                font-size: 10px;
-                font-weight: 700;
-                letter-spacing: 1.8px;
-            }
-            Text {
-                x: 36px;
-                y: 53px;
-                text: "Shape your time.";
-                color: #f0f4f0;
-                font-size: 31px;
-                font-weight: 600;
-            }
-            Text {
-                x: 36px;
-                y: 97px;
-                text: "A quiet control room for your desktop clock.";
-                color: #929e96;
-                font-size: 13px;
-            }
-
-            // Connection chip
+        if root.active-page == "overview": Rectangle {
+            x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
+            Text { x: 36px; y: 30px; text: "DESKTOP EXPERIENCE  /  CLOCK CONTROL"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+            Text { x: 36px; y: 53px; text: "Shape your time."; color: #f0f4f0; font-size: 31px; font-weight: 600; }
+            Text { x: 36px; y: 97px; text: "A quiet control room for your desktop clock."; color: #929e96; font-size: 13px; }
             Rectangle {
-                x: 575px;
-                y: 39px;
-                width: 246px;
-                height: 42px;
-                border-radius: 21px;
-                background: #151e19;
-                border-width: 1px;
-                border-color: #27362e;
+                x: 575px; y: 39px; width: 246px; height: 42px; border-radius: 21px; background: #151e19; border-width: 1px; border-color: #27362e;
+                Rectangle { x: 14px; y: 16px; width: 8px; height: 8px; border-radius: 4px; background: root.is-connected ? #87d5a5 : #d2a16b; }
+                Text { x: 31px; y: 0px; width: 203px; height: 42px; vertical-alignment: center; text: root.connection-status; color: #dce8df; font-size: 11px; }
+            }
+            Rectangle {
+                x: 36px; y: 145px; width: 500px; height: 282px; border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 23px; y: 19px; text: "LIVE PREVIEW"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; }
                 Rectangle {
-                    x: 14px;
-                    y: 16px;
-                    width: 8px;
-                    height: 8px;
-                    border-radius: 4px;
-                    background: root.is-connected ? #87d5a5 : #d2a16b;
+                    x: 432px; y: 19px; width: 43px; height: 23px; border-radius: 11px; background: #203d2d;
+                    Text { text: "LIVE"; color: #a9e0bd; font-size: 9px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
                 }
-                Text {
-                    x: 31px;
-                    y: 0px;
-                    width: 203px;
-                    height: 42px;
-                    vertical-alignment: center;
-                    text: root.connection-status;
-                    color: #dce8df;
-                    font-size: 11px;
-                }
+                Text { x: 22px; y: 92px; width: 456px; text: root.preview-time; color: root.preview-color; font-size: 108px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; letter-spacing: -4px; }
+                Text { x: 22px; y: 206px; width: 456px; text: "YOUR RAINMETER CLOCK"; color: #d8e1da; font-size: 12px; letter-spacing: 2px; horizontal-alignment: center; }
+                Text { x: 22px; y: 250px; width: 456px; text: "PREVIEW ONLY  ·  ACTUAL CLOCK RENDERS IN RAINMETER"; color: #6f8075; font-size: 8px; letter-spacing: 1px; horizontal-alignment: center; }
             }
-
-            // Clock preview card
             Rectangle {
-                x: 36px;
-                y: 145px;
-                width: 500px;
-                height: 282px;
-                border-radius: 18px;
-                background: #141d18;
-                border-width: 1px;
-                border-color: #29372f;
-                Text {
-                    x: 23px;
-                    y: 19px;
-                    text: "LIVE PREVIEW";
-                    color: #91a096;
-                    font-size: 10px;
-                    font-weight: 700;
-                    letter-spacing: 1.6px;
-                }
-                Rectangle {
-                    x: 432px;
-                    y: 19px;
-                    width: 43px;
-                    height: 23px;
-                    border-radius: 11px;
-                    background: #203d2d;
-                    Text {
-                        text: "LIVE";
-                        color: #a9e0bd;
-                        font-size: 9px;
-                        font-weight: 700;
-                        horizontal-alignment: center;
-                        vertical-alignment: center;
-                        width: 100%;
-                        height: 100%;
-                    }
-                }
-                Text {
-                    x: 22px;
-                    y: 92px;
-                    width: 456px;
-                    text: root.preview-time;
-                    color: root.preview-color;
-                    font-size: 108px;
-                    font-weight: 700;
-                    horizontal-alignment: center;
-                    vertical-alignment: center;
-                    letter-spacing: -4px;
-                }
-                Text {
-                    x: 22px;
-                    y: 206px;
-                    width: 456px;
-                    text: "YOUR RAINMETER CLOCK";
-                    color: #d8e1da;
-                    font-size: 12px;
-                    letter-spacing: 2px;
-                    horizontal-alignment: center;
-                }
-                Text {
-                    x: 22px;
-                    y: 250px;
-                    width: 456px;
-                    text: "PREVIEW ONLY  ·  ACTUAL CLOCK RENDERS IN RAINMETER";
-                    color: #6f8075;
-                    font-size: 8px;
-                    letter-spacing: 1px;
-                    horizontal-alignment: center;
-                }
+                x: 554px; y: 145px; width: 267px; height: 282px; border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 20px; y: 19px; text: "QUICK CONTROLS"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+                Text { x: 20px; y: 64px; text: "Clock size"; color: #e7eee8; font-size: 13px; font-weight: 600; }
+                Text { x: 20px; y: 87px; text: "Adjust the scale of the desktop clock."; color: #8d9b92; font-size: 10px; }
+                Text { x: 207px; y: 62px; text: round(root.clock-size) + " px"; color: #b5e6c8; font-size: 12px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 20px; y: 112px; width: 226px; height: 30px; minimum: 110; maximum: 320; value <=> root.clock-size; changed(value) => { root.size-preview(value); } released(value) => { root.size-commit(value); } }
+                Rectangle { x: 20px; y: 159px; width: 226px; height: 1px; background: #29372f; }
+                Text { x: 20px; y: 180px; text: "Clock colour"; color: #e7eee8; font-size: 13px; font-weight: 600; }
+                Rectangle { x: 20px; y: 211px; width: 26px; height: 26px; border-radius: 8px; background: root.preview-color; border-width: 1px; border-color: #dce8df; }
+                LineEdit { x: 55px; y: 207px; width: 112px; height: 34px; text <=> root.color-hex; }
+                Button { x: 174px; y: 207px; width: 72px; height: 34px; text: "Apply"; clicked => { root.apply-color(root.color-hex); } }
+                Text { x: 20px; y: 249px; text: "HEX tint · opens full editor in Appearance"; color: #76877c; font-size: 9px; }
             }
-
-            // First control card
             Rectangle {
-                x: 554px;
-                y: 145px;
-                width: 267px;
-                height: 282px;
-                border-radius: 18px;
-                background: #141d18;
-                border-width: 1px;
-                border-color: #29372f;
-                Text {
-                    x: 20px; y: 19px;
-                    text: "QUICK CONTROLS";
-                    color: #91a096;
-                    font-size: 10px;
-                    font-weight: 700;
-                    letter-spacing: 1.4px;
+                x: 36px; y: 449px; width: 785px; height: 125px; border-radius: 16px; background: #111915; border-width: 1px; border-color: #25332b;
+                Text { x: 20px; y: 19px; text: "RAINMETER CONNECTION"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+                Text { x: 20px; y: 47px; width: 550px; text: root.connection-detail; color: #c5d0c8; font-size: 11px; wrap: word-wrap; }
+                Button { x: 625px; y: 43px; width: 137px; height: 36px; text: "Reconnect"; clicked => { root.reconnect(); } }
+            }
+            Rectangle { x: 36px; y: 599px; width: 785px; height: 1px; background: #25312b; }
+            Text { x: 36px; y: 620px; text: "ORRUNE STUDIO  ·  PHASE 02"; color: #718078; font-size: 9px; letter-spacing: 1.4px; }
+            Text { x: 36px; y: 644px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Button { x: 698px; y: 623px; width: 123px; height: 33px; text: "About / Credits"; clicked => { root.about-slint(); } }
+        }
+
+        if root.active-page == "appearance": Rectangle {
+            x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
+            Text { x: 36px; y: 30px; text: "VISUAL SYSTEM  /  MATERIAL & COLOUR"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+            Text { x: 36px; y: 53px; text: "Appearance"; color: #f0f4f0; font-size: 31px; font-weight: 600; }
+            Text { x: 36px; y: 97px; text: "Tune the glass tint, diffusion and reflected light."; color: #929e96; font-size: 13px; }
+            Rectangle {
+                x: 575px; y: 39px; width: 246px; height: 42px; border-radius: 21px; background: #151e19; border-width: 1px; border-color: #27362e;
+                Rectangle { x: 14px; y: 16px; width: 8px; height: 8px; border-radius: 4px; background: root.is-connected ? #87d5a5 : #d2a16b; }
+                Text { x: 31px; y: 0px; width: 203px; height: 42px; vertical-alignment: center; text: root.connection-status; color: #dce8df; font-size: 11px; }
+            }
+            Rectangle {
+                x: 36px; y: 145px; width: 785px; height: 310px; border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 20px; y: 17px; text: "CLOCK & GLASS TINT"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
+                Text { x: 20px; y: 38px; text: "Choose hue around the wheel, saturation toward its edge, then set brightness."; color: #839188; font-size: 9px; }
+                ColorWheel {
+                    x: 30px; y: 51px; width: 238px; height: 238px; wheel-image: root.wheel-image;
+                    marker-x: root.color-marker-x; marker-y: root.color-marker-y;
+                    changed(x, y) => { root.wheel-changed(x, y); }
+                    committed => { root.wheel-committed(); }
                 }
-                Text {
-                    x: 20px; y: 64px;
-                    text: "Clock size";
-                    color: #e7eee8;
-                    font-size: 13px;
-                    font-weight: 600;
-                }
-                Text {
-                    x: 20px; y: 87px;
-                    text: "Adjust the scale of the desktop clock.";
-                    color: #8d9b92;
-                    font-size: 10px;
-                }
-                Text {
-                    x: 207px; y: 62px;
-                    text: round(root.clock-size) + " px";
-                    color: #b5e6c8;
-                    font-size: 12px;
-                    font-weight: 700;
-                    horizontal-alignment: right;
-                }
+                Text { x: 300px; y: 63px; text: "SELECTED COLOUR"; color: #94a298; font-size: 9px; font-weight: 700; letter-spacing: 1.3px; }
+                Rectangle { x: 300px; y: 86px; width: 52px; height: 52px; border-radius: 12px; background: root.preview-color; border-width: 1px; border-color: #dce8df; }
+                Text { x: 365px; y: 87px; text: root.color-hex; color: #e7eee8; font-size: 15px; font-weight: 600; }
+                Text { x: 365px; y: 112px; text: "Live preview on the desktop clock"; color: #849189; font-size: 10px; }
+                Text { x: 300px; y: 157px; text: "HEX"; color: #94a298; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                LineEdit { x: 300px; y: 176px; width: 190px; height: 34px; text <=> root.color-hex; }
+                Button { x: 500px; y: 176px; width: 88px; height: 34px; text: "Apply HEX"; clicked => { root.apply-color(root.color-hex); } }
+                Text { x: 300px; y: 222px; text: "RGB CHANNELS"; color: #94a298; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                LineEdit { x: 300px; y: 241px; width: 78px; height: 32px; text <=> root.color-r-text; }
+                LineEdit { x: 385px; y: 241px; width: 78px; height: 32px; text <=> root.color-g-text; }
+                LineEdit { x: 470px; y: 241px; width: 78px; height: 32px; text <=> root.color-b-text; }
+                Button { x: 558px; y: 241px; width: 88px; height: 32px; text: "Apply RGB"; clicked => { root.apply-rgb(root.color-r-text, root.color-g-text, root.color-b-text); } }
+                Text { x: 300px; y: 272px; text: "BRIGHTNESS"; color: #94a298; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 590px; y: 269px; text: round(root.color-brightness) + "%"; color: #c3e8d1; font-size: 11px; font-weight: 700; horizontal-alignment: right; }
                 Slider {
-                    x: 20px; y: 112px;
-                    width: 226px;
-                    height: 30px;
-                    minimum: 110;
-                    maximum: 320;
-                    value <=> root.clock-size;
-                    changed(value) => { root.size-preview(value); }
-                    released(value) => { root.size-commit(value); }
-                }
-                Rectangle {
-                    x: 20px; y: 159px;
-                    width: 226px; height: 1px;
-                    background: #29372f;
-                }
-                Text {
-                    x: 20px; y: 180px;
-                    text: "Clock colour";
-                    color: #e7eee8;
-                    font-size: 13px;
-                    font-weight: 600;
-                }
-                Rectangle {
-                    x: 20px; y: 211px;
-                    width: 26px; height: 26px;
-                    border-radius: 8px;
-                    background: root.preview-color;
-                    border-width: 1px;
-                    border-color: #dce8df;
-                }
-                LineEdit {
-                    x: 55px; y: 207px;
-                    width: 112px; height: 34px;
-                    text <=> root.color-hex;
-                }
-                Button {
-                    x: 174px; y: 207px;
-                    width: 72px; height: 34px;
-                    text: "Apply";
-                    clicked => { root.apply-color(root.color-hex); }
-                }
-                Text {
-                    x: 20px; y: 249px;
-                    text: "HEX colour · example #B9E8FF";
-                    color: #76877c;
-                    font-size: 9px;
+                    x: 300px; y: 283px; width: 345px; height: 22px; minimum: 0; maximum: 100; value <=> root.color-brightness;
+                    changed(value) => { root.brightness-preview(value); }
+                    released(value) => { root.brightness-commit(value); }
                 }
             }
-
-            // Connection details / recovery card
             Rectangle {
-                x: 36px;
-                y: 449px;
-                width: 785px;
-                height: 125px;
-                border-radius: 16px;
-                background: #111915;
-                border-width: 1px;
-                border-color: #25332b;
-                Text {
-                    x: 20px; y: 19px;
-                    text: "RAINMETER CONNECTION";
-                    color: #91a096;
-                    font-size: 10px;
-                    font-weight: 700;
-                    letter-spacing: 1.4px;
+                x: 36px; y: 475px; width: 785px; height: 210px; border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 20px; y: 16px; text: "GLASS MATERIAL & LIGHTING"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
+                Text { x: 20px; y: 38px; text: "Changes update the existing LiquidGlass engine in Rainmeter."; color: #839188; font-size: 9px; }
+                Text { x: 20px; y: 65px; text: "FROST / DIFFUSION"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 346px; y: 64px; text: round(root.glass-clarity) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 20px; y: 82px; width: 326px; height: 22px; minimum: 0; maximum: 100; value <=> root.glass-clarity;
+                    changed(value) => { root.glass-preview(value, root.glass-gloss, root.glass-warmth, root.light-angle, root.sheen-power); }
+                    released(value) => { root.glass-commit(value, root.glass-gloss, root.glass-warmth, root.light-angle, root.sheen-power); }
                 }
-                Text {
-                    x: 20px; y: 47px;
-                    width: 550px;
-                    text: root.connection-detail;
-                    color: #c5d0c8;
-                    font-size: 11px;
-                    wrap: word-wrap;
+                Text { x: 20px; y: 119px; text: "GLOSS / SPECULAR"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 346px; y: 118px; text: round(root.glass-gloss) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 20px; y: 136px; width: 326px; height: 22px; minimum: 0; maximum: 100; value <=> root.glass-gloss;
+                    changed(value) => { root.glass-preview(root.glass-clarity, value, root.glass-warmth, root.light-angle, root.sheen-power); }
+                    released(value) => { root.glass-commit(root.glass-clarity, value, root.glass-warmth, root.light-angle, root.sheen-power); }
                 }
-                Button {
-                    x: 625px; y: 43px;
-                    width: 137px; height: 36px;
-                    text: "Reconnect";
-                    clicked => { root.reconnect(); }
+                Text { x: 20px; y: 173px; text: "WARMTH / BOUNCE"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 346px; y: 172px; text: round(root.glass-warmth) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 20px; y: 190px; width: 326px; height: 18px; minimum: 0; maximum: 100; value <=> root.glass-warmth;
+                    changed(value) => { root.glass-preview(root.glass-clarity, root.glass-gloss, value, root.light-angle, root.sheen-power); }
+                    released(value) => { root.glass-commit(root.glass-clarity, root.glass-gloss, value, root.light-angle, root.sheen-power); }
                 }
+                Text { x: 400px; y: 65px; text: "LIGHT ANGLE"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 760px; y: 64px; text: round(root.light-angle) + "°"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 400px; y: 82px; width: 360px; height: 22px; minimum: 0; maximum: 180; value <=> root.light-angle;
+                    changed(value) => { root.glass-preview(root.glass-clarity, root.glass-gloss, root.glass-warmth, value, root.sheen-power); }
+                    released(value) => { root.glass-commit(root.glass-clarity, root.glass-gloss, root.glass-warmth, value, root.sheen-power); }
+                }
+                Text { x: 400px; y: 119px; text: "AMBIENT SHEEN"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 760px; y: 118px; text: round(root.sheen-power) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Slider {
+                    x: 400px; y: 136px; width: 360px; height: 22px; minimum: 0; maximum: 100; value <=> root.sheen-power;
+                    changed(value) => { root.glass-preview(root.glass-clarity, root.glass-gloss, root.glass-warmth, root.light-angle, value); }
+                    released(value) => { root.glass-commit(root.glass-clarity, root.glass-gloss, root.glass-warmth, root.light-angle, value); }
+                }
+                Text { x: 400px; y: 174px; width: 360px; text: "Tip: lower sheen for a calmer, nearly static finish."; color: #748178; font-size: 9px; }
             }
+            Text { x: 36px; y: 699px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+        }
 
+        if root.active-page != "overview" && root.active-page != "appearance": Rectangle {
+            x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
+            Text { x: 36px; y: 30px; text: "ORRUNE STUDIO  /  WORKSPACE"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+            Text { x: 36px; y: 53px; text: root.active-page; color: #f0f4f0; font-size: 31px; font-weight: 600; }
             Rectangle {
-                x: 36px;
-                y: 599px;
-                width: 785px;
-                height: 1px;
-                background: #25312b;
+                x: 36px; y: 145px; width: 785px; height: 250px; border-radius: 18px;
+                background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 28px; y: 30px; text: "THIS WORKSPACE IS NEXT IN THE BUILD"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+                Text {
+                    x: 28px; y: 68px; width: 700px;
+                    text: "The navigation is connected. This editor will be implemented after the Appearance controls are tested against your Rainmeter clock.";
+                    color: #9aa79f; font-size: 13px; wrap: word-wrap;
+                }
             }
-            Text {
-                x: 36px;
-                y: 620px;
-                text: "ORRUNE STUDIO  ·  PHASE 01";
-                color: #718078;
-                font-size: 9px;
-                letter-spacing: 1.4px;
-            }
-            Text {
-                x: 36px;
-                y: 644px;
-                text: root.footer-status;
-                color: #9aa79f;
-                font-size: 10px;
-            }
-            Button {
-                x: 698px;
-                y: 623px;
-                width: 123px;
-                height: 33px;
-                text: "About / Credits";
-                clicked => { root.about-slint(); }
-            }
+            Text { x: 36px; y: 644px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
         }
     }
 }
 
-
 export component AboutDialog inherits Window {
     title: "About Orrune Studio";
-    width: 440px;
-    height: 270px;
-    background: #101714;
-
+    width: 440px; height: 270px; background: #101714;
     Rectangle {
-        width: 100%;
-        height: 100%;
-        background: #101714;
-        border-width: 1px;
-        border-color: #29372f;
-        border-radius: 16px;
-        Text {
-            x: 28px; y: 24px;
-            text: "ORRUNE STUDIO";
-            color: #edf4ef;
-            font-size: 21px;
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-        Text {
-            x: 28px; y: 58px;
-            text: "A lightweight control studio for your Rainmeter clock.";
-            color: #a4b1a8;
-            font-size: 12px;
-        }
-        Text {
-            x: 28px; y: 105px;
-            text: "Made with Slint";
-            color: #91a096;
-            font-size: 10px;
-            font-weight: 700;
-            letter-spacing: 1px;
-        }
-        AboutSlint {
-            x: 28px; y: 130px;
-            width: 180px;
-            height: 54px;
-        }
-        Text {
-            x: 28px; y: 218px;
-            text: "Phase 01 · Preview build";
-            color: #718078;
-            font-size: 10px;
-        }
+        width: 100%; height: 100%; background: #101714;
+        border-width: 1px; border-color: #29372f; border-radius: 16px;
+        Text { x: 28px; y: 24px; text: "ORRUNE STUDIO"; color: #edf4ef; font-size: 21px; font-weight: 700; letter-spacing: 2px; }
+        Text { x: 28px; y: 58px; text: "A lightweight control studio for your Rainmeter clock."; color: #a4b1a8; font-size: 12px; }
+        Text { x: 28px; y: 105px; text: "Made with Slint"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+        AboutSlint { x: 28px; y: 130px; width: 180px; height: 54px; }
+        Text { x: 28px; y: 218px; text: "Phase 02 · Appearance"; color: #718078; font-size: 10px; }
     }
 }

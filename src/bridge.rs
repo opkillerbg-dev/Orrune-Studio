@@ -10,24 +10,18 @@ impl RainmeterBridge {
         Self { skin }
     }
 
-    pub fn skin(&self) -> Option<&SkinConfig> {
-        self.skin.as_ref()
-    }
-
     pub fn detected(&self) -> bool {
         platform::rainmeter_window().is_some()
     }
 
     pub fn connect_or_load(&self) -> Result<(), String> {
-        let skin = self.skin.as_ref().ok_or_else(|| {
-            "StretchedClock skin folder was not found. Install the skin in your Rainmeter\nSkins folder, then choose Reconnect.".to_string()
+        self.skin.as_ref().ok_or_else(|| {
+            "StretchedClock skin folder was not found. Install the skin in your Rainmeter Skins folder, then choose Reconnect.".to_string()
         })?;
-        let _ = skin;
         if !self.detected() {
             return Err("Rainmeter is not running. Start Rainmeter, then choose Reconnect.".to_string());
         }
-        platform::send_bang("[!ActivateConfig \"StretchedClock\" \"Stretched Clock.ini\"]")?;
-        Ok(())
+        platform::send_bang("[!ActivateConfig \"StretchedClock\" \"Stretched Clock.ini\"]")
     }
 
     pub fn preview_clock_size(&self, size: u16) -> Result<(), String> {
@@ -43,6 +37,35 @@ impl RainmeterBridge {
             "[!SetVariable \"GlassHex\" \"{hex}\" \"StretchedClock\"][!SetVariable \"GlassR\" \"{}\" \"StretchedClock\"][!SetVariable \"GlassG\" \"{}\" \"StretchedClock\"][!SetVariable \"GlassB\" \"{}\" \"StretchedClock\"][!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"StretchedClock\"][!Redraw \"StretchedClock\"]",
             rgb.0, rgb.1, rgb.2
         ))
+    }
+
+    /// Send the five existing LiquidGlass.lua controls to Rainmeter without writing to disk.
+    pub fn preview_glass_settings(
+        &self,
+        clarity: u8,
+        gloss: u8,
+        warmth: u8,
+        light_angle: u8,
+        sheen_power: u8,
+    ) -> Result<(), String> {
+        ensure_skin(&self.skin)?;
+        let values = [
+            ("GlassClarity", clarity.min(100).to_string()),
+            ("GlassGloss", gloss.min(100).to_string()),
+            ("GlassWarmth", warmth.min(100).to_string()),
+            ("LightAngle", light_angle.min(180).to_string()),
+            ("SheenPower", sheen_power.min(100).to_string()),
+        ];
+        let mut commands = String::new();
+        for (key, value) in values {
+            commands.push_str(&format!(
+                "[!SetVariable \"{key}\" \"{value}\" \"StretchedClock\"]"
+            ));
+        }
+        commands.push_str(
+            "[!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"StretchedClock\"][!Redraw \"StretchedClock\"]",
+        );
+        platform::send_bang(&commands)
     }
 }
 
@@ -84,13 +107,9 @@ mod platform {
             cb_data: (wide.len() * size_of::<u16>()) as u32,
             lp_data: wide.as_mut_ptr().cast::<c_void>(),
         };
-        let result = unsafe {
-            SendMessageW(hwnd, WM_COPYDATA, 0, (&data as *const CopyDataStruct) as isize)
-        };
-        if result == 0 {
-            // Rainmeter's documentation example sends the same message and does not rely on a
-            // return value. A non-zero return is useful when available, but zero is not treated
-            // as proof that the OS-level message itself failed.
+        // Rainmeter handles WM_COPYDATA synchronously. Keep the payload alive for the full call.
+        unsafe {
+            SendMessageW(hwnd, WM_COPYDATA, 0, (&data as *const CopyDataStruct) as isize);
         }
         Ok(())
     }

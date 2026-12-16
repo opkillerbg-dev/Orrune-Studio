@@ -1,4 +1,5 @@
 use std::{
+    collections::HashMap,
     fs,
     io,
     path::PathBuf,
@@ -14,6 +15,11 @@ pub struct SkinConfig {
 pub struct InitialSettings {
     pub clock_size: f32,
     pub glass_rgb: (u8, u8, u8),
+    pub glass_clarity: u8,
+    pub glass_gloss: u8,
+    pub glass_warmth: u8,
+    pub light_angle: u8,
+    pub sheen_power: u8,
 }
 
 impl SkinConfig {
@@ -36,16 +42,30 @@ impl SkinConfig {
             .and_then(|value| value.parse::<f32>().ok())
             .unwrap_or(195.0)
             .clamp(110.0, 320.0);
-        let r = parse_channel(values.get("GlassR"), 185);
-        let g = parse_channel(values.get("GlassG"), 232);
-        let b = parse_channel(values.get("GlassB"), 255);
-        InitialSettings { clock_size, glass_rgb: (r, g, b) }
+        InitialSettings {
+            clock_size,
+            glass_rgb: (
+                parse_channel(values.get("GlassR"), 185),
+                parse_channel(values.get("GlassG"), 232),
+                parse_channel(values.get("GlassB"), 255),
+            ),
+            glass_clarity: parse_percent(values.get("GlassClarity"), 38),
+            glass_gloss: parse_percent(values.get("GlassGloss"), 82),
+            glass_warmth: parse_percent(values.get("GlassWarmth"), 65),
+            light_angle: values
+                .get("LightAngle")
+                .and_then(|value| value.parse::<u8>().ok())
+                .unwrap_or(65)
+                .min(180),
+            sheen_power: parse_percent(values.get("SheenPower"), 55),
+        }
     }
 
     pub fn persist_value(&self, key: &str, value: &str) -> io::Result<()> {
         self.persist_values(&[(key.to_string(), value.to_string())])
     }
 
+    /// Persist several settings in one write and keep a recovery copy beside Variables.inc.
     pub fn persist_values(&self, updates: &[(String, String)]) -> io::Result<()> {
         let text = fs::read_to_string(&self.variables_file)?;
         let mut updated = text;
@@ -76,9 +96,9 @@ fn candidate_paths() -> Vec<PathBuf> {
     candidates
 }
 
-fn parse_variables(text: &str) -> std::collections::HashMap<String, String> {
+fn parse_variables(text: &str) -> HashMap<String, String> {
     let mut in_variables = false;
-    let mut values = std::collections::HashMap::new();
+    let mut values = HashMap::new();
     for line in text.lines() {
         let trimmed = line.trim();
         if trimmed.starts_with('[') && trimmed.ends_with(']') {
@@ -99,6 +119,10 @@ fn parse_channel(value: Option<&String>, fallback: u8) -> u8 {
     value.and_then(|v| v.parse::<u8>().ok()).unwrap_or(fallback)
 }
 
+fn parse_percent(value: Option<&String>, fallback: u8) -> u8 {
+    value.and_then(|v| v.parse::<u8>().ok()).unwrap_or(fallback).min(100)
+}
+
 fn update_ini_key(text: &str, section: &str, key: &str, value: &str) -> String {
     let mut lines: Vec<String> = text.lines().map(ToOwned::to_owned).collect();
     let wanted_section = format!("[{section}]");
@@ -109,10 +133,6 @@ fn update_ini_key(text: &str, section: &str, key: &str, value: &str) -> String {
     for line in &mut lines {
         let trimmed = line.trim();
         if trimmed.starts_with('[') && trimmed.ends_with(']') {
-            if in_section && !key_updated {
-                // Insert before the next section when the key was missing.
-                // This branch is handled after the scan to avoid invalidating iteration.
-            }
             in_section = trimmed.eq_ignore_ascii_case(&wanted_section);
             section_found |= in_section;
             continue;
@@ -168,6 +188,16 @@ mod tests {
         let input = "[Other]\nClockSize=999\n[Variables]\nClockSize=205\nGlassR=10\n";
         let values = parse_variables(input);
         assert_eq!(values.get("ClockSize").map(String::as_str), Some("205"));
+    }
+
+    #[test]
+    fn parses_existing_glass_controls_and_clamps_percentages() {
+        let input = "[Variables]\nGlassClarity=38\nGlassGloss=82\nGlassWarmth=65\nLightAngle=65\nSheenPower=120\n";
+        let values = parse_variables(input);
+        assert_eq!(parse_percent(values.get("GlassClarity"), 0), 38);
+        assert_eq!(parse_percent(values.get("GlassGloss"), 0), 82);
+        assert_eq!(parse_percent(values.get("GlassWarmth"), 0), 65);
+        assert_eq!(parse_percent(values.get("SheenPower"), 0), 100);
     }
 
     #[test]
