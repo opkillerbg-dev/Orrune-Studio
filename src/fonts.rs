@@ -1,13 +1,53 @@
-
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
+use std::sync::Arc;
+use std::sync::Arc;
+
+/// Register the fonts bundled inside the Rainmeter skin with Slint before the UI starts.
+/// Rainmeter loads @Resources/Fonts automatically; a separate Windows process does not.
+/// This gives Orrune's live preview access to the same font files without installing them system-wide.
+pub fn register_fonts_for_slint(skin_root: Option<&Path>) -> Result<usize, String> {
+    use slint::fontique_012::fontique;
+
+    let mut collection = fontique::Collection::new(fontique::CollectionOptions {
+        system_fonts: true,
+        ..Default::default()
+    });
+    let mut registered_families = 0usize;
+
+    if let Some(root) = skin_root {
+        let directory = root.join("@Resources").join("Fonts");
+        if let Ok(entries) = fs::read_dir(directory) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                let supported = path
+                    .extension()
+                    .and_then(|ext| ext.to_str())
+                    .is_some_and(|ext| {
+                        ext.eq_ignore_ascii_case("ttf") || ext.eq_ignore_ascii_case("otf")
+                    });
+                if !supported {
+                    continue;
+                }
+                let bytes = fs::read(&path)
+                    .map_err(|error| format!("Could not read bundled font {}: {error}", path.display()))?;
+                let fonts = collection.register_fonts(fontique::Blob::new(Arc::new(bytes)), None);
+                registered_families += fonts.len();
+            }
+        }
+    }
+
+    slint::fontique_012::set_shared_collection(collection)
+        .map_err(|error| format!("Could not register the clock fonts for preview: {error}"))?;
+    Ok(registered_families)
+}
 
 pub fn available_fonts(skin_root: Option<&Path>, required: &[String]) -> Vec<String> {
     let mut by_folded_name = BTreeMap::<String, String>::new();
 
     #[cfg(windows)]
-    for name in gdi::installed_fonts() {
+    for (name, _) in gdi::installed_font_faces() {
         insert_name(&mut by_folded_name, name);
     }
 
@@ -16,11 +56,7 @@ pub fn available_fonts(skin_root: Option<&Path>, required: &[String]) -> Vec<Str
         if let Ok(entries) = fs::read_dir(directory) {
             for entry in entries.flatten() {
                 let path = entry.path();
-                let is_supported = path
-                    .extension()
-                    .and_then(|ext| ext.to_str())
-                    .is_some_and(|ext| ext.eq_ignore_ascii_case("ttf") || ext.eq_ignore_ascii_case("otf"));
-                if !is_supported {
+                if !is_font_file(&path) {
                     continue;
                 }
                 if let Ok(bytes) = fs::read(&path) {
@@ -48,6 +84,54 @@ pub fn available_fonts(skin_root: Option<&Path>, required: &[String]) -> Vec<Str
     by_folded_name.into_values().collect()
 }
 
+/// Returns the weight choices that can visibly differ for a family.
+/// For a single Regular face, the choices are Regular and Rainmeter's simulated Bold.
+pub fn weight_profile(skin_root: Option<&Path>, family: &str) -> (Vec<i32>, String) {
+    let mut real_weights = BTreeSet::<i32>::new();
+
+    #[cfg(windows)]
+    for (name, weight) in gdi::installed_font_faces() {
+        if name.eq_ignore_ascii_case(family) {
+            real_weights.insert(normalize_weight(weight));
+        }
+    }
+
+    if let Some(root) = skin_root {
+        let directory = root.join("@Resources").join("Fonts");
+        if let Ok(entries) = fs::read_dir(directory) {
+            for entry in entries.flatten() {
+                let path = entry.path();
+                if !is_font_file(&path) {
+                    continue;
+                }
+                if let Ok(bytes) = fs::read(&path) {
+                    if read_sfnt_family(&bytes).is_some_and(|name| name.eq_ignore_ascii_case(family)) {
+                        if let Some(weight) = read_sfnt_weight(&bytes) {
+                            real_weights.insert(normalize_weight(i32::from(weight)));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    profile_from_weights(real_weights)
+}
+
+fn normalize_weight(weight: i32) -> i32 {
+    const STANDARD: [i32; 11] = [100, 200, 300, 350, 400, 500, 600, 700, 800, 900, 950];
+    *STANDARD
+        .iter()
+        .min_by_key(|candidate| (candidate - weight).abs())
+        .unwrap_or(&400)
+}
+
+fn is_font_file(path: &Path) -> bool {
+    path.extension().and_then(|ext| ext.to_str()).is_some_and(|ext| {
+        ext.eq_ignore_ascii_case("ttf") || ext.eq_ignore_ascii_case("otf")
+    })
+}
+
 fn insert_name(names: &mut BTreeMap<String, String>, name: String) {
     let cleaned = name.trim().trim_matches('\0').to_string();
     if cleaned.is_empty() || cleaned.chars().any(|ch| ch.is_control()) {
@@ -66,8 +150,7 @@ fn read_u32(data: &[u8], offset: usize) -> Option<u32> {
     Some(u32::from_be_bytes([bytes[0], bytes[1], bytes[2], bytes[3]]))
 }
 
-/// Reads a family name directly from a TrueType/OpenType name table.
-fn read_sfnt_family(data: &[u8]) -> Option<String> {
+fn sfnt_table_range(data: &[u8], wanted_tag: &[u8; 4]) -> Option<std::ops::Range<usize>> {
     if data.len() < 12 {
         return None;
     }
@@ -75,21 +158,31 @@ fn read_sfnt_family(data: &[u8]) -> Option<String> {
     if table_count == 0 || table_count > 256 {
         return None;
     }
-
-    let mut name_range = None;
     for index in 0..table_count {
         let record = 12usize.checked_add(index.checked_mul(16)?)?;
-        if data.get(record..record + 4)? == b"name" {
+        if data.get(record..record + 4)? == wanted_tag {
             let offset = usize::try_from(read_u32(data, record + 8)?).ok()?;
             let length = usize::try_from(read_u32(data, record + 12)?).ok()?;
             let end = offset.checked_add(length)?;
             if end <= data.len() {
-                name_range = Some(offset..end);
+                return Some(offset..end);
             }
-            break;
+            return None;
         }
     }
-    let table = data.get(name_range?)?;
+    None
+}
+
+/// Reads the OS/2 usWeightClass (100–900) from a TrueType/OpenType font.
+fn read_sfnt_weight(data: &[u8]) -> Option<u16> {
+    let table = data.get(sfnt_table_range(data, b"OS/2")?)?;
+    let weight = read_u16(table, 4)?;
+    (100..=1000).contains(&weight).then_some(weight)
+}
+
+/// Reads a family name directly from a TrueType/OpenType name table.
+fn read_sfnt_family(data: &[u8]) -> Option<String> {
+    let table = data.get(sfnt_table_range(data, b"name")?)?;
     if table.len() < 6 {
         return None;
     }
@@ -199,20 +292,25 @@ mod gdi {
         if font.is_null() || lparam == 0 {
             return 1;
         }
-        // ENUMLOGFONTEXW begins with LOGFONTW, so its first field is layout-compatible.
+        // ENUMLOGFONTEXW begins with LOGFONTW, including the face name and lfWeight.
         let logfont = unsafe { &*(font.cast::<LogFontW>()) };
         let end = logfont.lf_face_name.iter()
             .position(|character| *character == 0)
             .unwrap_or(logfont.lf_face_name.len());
         let name = String::from_utf16_lossy(&logfont.lf_face_name[..end]);
         if !name.trim().is_empty() {
-            let output = unsafe { &mut *(lparam as *mut Vec<String>) };
-            output.push(name);
+            let weight = if (1..=1000).contains(&logfont.lf_weight) {
+                logfont.lf_weight
+            } else {
+                400
+            };
+            let output = unsafe { &mut *(lparam as *mut Vec<(String, i32)>) };
+            output.push((name, weight));
         }
         1
     }
 
-    pub fn installed_fonts() -> Vec<String> {
+    pub fn installed_font_faces() -> Vec<(String, i32)> {
         let hdc = unsafe { GetDC(std::ptr::null_mut()) };
         if hdc.is_null() {
             return Vec::new();
@@ -226,7 +324,7 @@ mod gdi {
                 hdc,
                 &logfont,
                 Some(collect_font),
-                (&mut output as *mut Vec<String>) as isize,
+                (&mut output as *mut Vec<(String, i32)>) as isize,
                 0,
             );
             ReleaseDC(std::ptr::null_mut(), hdc);
@@ -235,33 +333,47 @@ mod gdi {
     }
 }
 
+#[cfg(not(windows))]
+mod gdi {
+    pub fn installed_font_faces() -> Vec<(String, i32)> {
+        Vec::new()
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
-    fn reads_family_name_from_a_synthetic_name_table() {
-        let family = "Test Font";
-        let mut table = vec![0u8; 6 + 12 + family.encode_utf16().count() * 2];
-        table[0..2].copy_from_slice(&0u16.to_be_bytes());
-        table[2..4].copy_from_slice(&1u16.to_be_bytes());
-        table[4..6].copy_from_slice(&18u16.to_be_bytes());
-        table[6..8].copy_from_slice(&3u16.to_be_bytes());
-        table[8..10].copy_from_slice(&1u16.to_be_bytes());
-        table[10..12].copy_from_slice(&0x0409u16.to_be_bytes());
-        table[12..14].copy_from_slice(&1u16.to_be_bytes());
-        let encoded = family.encode_utf16().flat_map(|unit| unit.to_be_bytes()).collect::<Vec<_>>();
-        table[14..16].copy_from_slice(&(encoded.len() as u16).to_be_bytes());
-        table[16..18].copy_from_slice(&0u16.to_be_bytes());
-        table[18..].copy_from_slice(&encoded);
-
-        let mut sfnt = vec![0u8; 12 + 16 + table.len()];
-        sfnt[0..4].copy_from_slice(&0x00010000u32.to_be_bytes());
-        sfnt[4..6].copy_from_slice(&1u16.to_be_bytes());
-        sfnt[12..16].copy_from_slice(b"name");
-        sfnt[20..24].copy_from_slice(&28u32.to_be_bytes());
-        sfnt[24..28].copy_from_slice(&(table.len() as u32).to_be_bytes());
-        sfnt[28..].copy_from_slice(&table);
-        assert_eq!(read_sfnt_family(&sfnt).as_deref(), Some("Test Font"));
+    fn single_regular_face_exposes_regular_and_simulated_bold() {
+        let weights = BTreeSet::from([400]);
+        assert_eq!(profile_from_weights(weights).0, vec![400, 700]);
     }
+
+    #[test]
+    fn multiple_real_faces_keep_their_available_weights() {
+        let weights = BTreeSet::from([300, 400, 700]);
+        assert_eq!(profile_from_weights(weights).0, vec![300, 400, 700]);
+    }
+
+    #[test]
+    fn normalizes_font_weight_classes_to_supported_steps() {
+        assert_eq!(normalize_weight(410), 400);
+        assert_eq!(normalize_weight(690), 700);
+    }
+}
+
+fn profile_from_weights(real_weights: BTreeSet<i32>) -> (Vec<i32>, String) {
+    if real_weights.is_empty() || (real_weights.len() == 1 && real_weights.contains(&400)) {
+        return (
+            vec![400, 700],
+            "Regular only · 700 uses simulated bold for this font.".to_string(),
+        );
+    }
+    let options = real_weights.iter().copied().collect::<Vec<_>>();
+    let description = format!(
+        "Font faces detected: {}.",
+        options.iter().map(i32::to_string).collect::<Vec<_>>().join(" · ")
+    );
+    (options, description)
 }

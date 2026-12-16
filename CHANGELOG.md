@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.3.1 — Shared live preview and font-weight corrections
+
+- Replaced the static Overview clock sample with a shared clock-face preview driven by current local time/date and selected typography settings.
+- Reused the same live preview component on Overview and Typography.
+- Preview now reflects clock/date font families, sizes, weights, character spacing, date colour, date format, case and visibility.
+- Registered the skin's bundled TTF/OTF fonts in Slint at startup, so the preview can render the actual clock fonts without installing them system-wide.
+- Replaced the fixed six-weight row with a per-family weight profile based on actual installed/bundled font faces.
+- Regular-only fonts now expose Regular (400) and simulated Bold (700), with an explanatory note; unsupported intermediate choices are hidden.
+- Added the existing independent DateColor RGB values to preview configuration.
+- Reframed glass as an optional visual finish; the product direction is a broader all-rounder clock.
+
 ## 0.3.0 — Typography editor
 
 - Added a searchable font catalogue combining installed Windows font families and family names parsed from bundled TrueType/OpenType files.
@@ -18,13 +29,12 @@
 - Connected live tint preview to the existing Rainmeter LiquidGlass.lua engine.
 - Added controls for GlassClarity, GlassGloss, GlassWarmth, LightAngle, and SheenPower.
 - Persisted committed appearance settings through the existing Variables.inc workflow with a recovery copy.
-- Connected the workspace navigation and added clear upcoming-workspace placeholders.
-- Expanded configuration parsing and unit tests for the existing Rainmeter glass variables.
+- Connected workspace navigation and added upcoming-workspace placeholders.
 
 ## 0.1.0 — Foundation
 
 - Created the Rust + Slint Windows desktop application shell.
-- Added Rainmeter window detection and WM_COPYDATA bang sending.
+- Added Rainmeter detection and WM_COPYDATA bang sending.
 - Added automatic discovery of common StretchedClock skin installation folders.
 - Added live clock-size and tint controls.
 - Added configuration persistence with a recovery copy.

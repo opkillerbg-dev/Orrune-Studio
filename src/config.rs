@@ -15,6 +15,7 @@ pub struct SkinConfig {
 pub struct InitialSettings {
     pub clock_size: f32,
     pub glass_rgb: (u8, u8, u8),
+    pub date_rgb: (u8, u8, u8),
     pub glass_clarity: u8,
     pub glass_gloss: u8,
     pub glass_warmth: u8,
@@ -59,6 +60,11 @@ impl SkinConfig {
                 parse_channel(values.get("GlassR"), 185),
                 parse_channel(values.get("GlassG"), 232),
                 parse_channel(values.get("GlassB"), 255),
+            ),
+            date_rgb: (
+                parse_channel(values.get("DateColorR"), 255),
+                parse_channel(values.get("DateColorG"), 249),
+                parse_channel(values.get("DateColorB"), 239),
             ),
             glass_clarity: parse_percent(values.get("GlassClarity"), 38),
             glass_gloss: parse_percent(values.get("GlassGloss"), 82),

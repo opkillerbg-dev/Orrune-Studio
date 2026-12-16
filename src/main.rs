@@ -19,14 +19,18 @@ struct HsvColor {
 }
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let ui = MainWindow::new()?;
     let skin = config::SkinConfig::discover();
+    let font_registration = fonts::register_fonts_for_slint(
+        skin.as_ref().map(|skin| skin.root.as_path()),
+    );
+    let ui = MainWindow::new()?;
     let initial = skin.as_ref().map(config::SkinConfig::read_settings);
     let bridge = Rc::new(RefCell::new(bridge::RainmeterBridge::new(skin.clone())));
 
     let settings = initial.unwrap_or(config::InitialSettings {
         clock_size: 195.0,
         glass_rgb: (185, 232, 255),
+        date_rgb: (255, 249, 239),
         glass_clarity: 38,
         glass_gloss: 82,
         glass_warmth: 65,
@@ -46,9 +50,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
 
     let hsv_state = Rc::new(RefCell::new(rgb_to_hsv(settings.glass_rgb)));
+    let skin_root = skin.as_ref().map(|skin| skin.root.clone());
     let required_fonts = vec![settings.clock_font.clone(), settings.date_font.clone()];
     let font_catalog = Rc::new(fonts::available_fonts(
-        skin.as_ref().map(|skin| skin.root.as_path()),
+        skin_root.as_deref(),
         &required_fonts,
     ));
     ui.set_font_options(ModelRc::new(VecModel::from(
@@ -60,9 +65,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_clock_font(settings.clock_font.clone().into());
     ui.set_date_font(settings.date_font.clone().into());
     ui.set_current_font(settings.clock_font.clone().into());
-    ui.set_clock_font_weight(settings.clock_font_weight);
-    ui.set_date_font_weight(settings.date_font_weight);
-    ui.set_font_weight(settings.clock_font_weight);
+    let clock_weight = update_font_weight_ui(
+        &ui, skin_root.as_deref(), &settings.clock_font, settings.clock_font_weight,
+    );
+    let date_weight = font_weight_for_family(
+        skin_root.as_deref(), &settings.date_font, settings.date_font_weight,
+    );
+    ui.set_clock_font_weight(clock_weight);
+    ui.set_date_font_weight(date_weight);
+    ui.set_font_weight(clock_weight);
     ui.set_date_size(settings.date_size);
     ui.set_clock_tracking(settings.clock_character_spacing);
     ui.set_date_tracking(settings.date_character_spacing);
@@ -72,7 +83,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_date_case(settings.date_case.clone().into());
     ui.set_show_date(settings.show_date);
     ui.set_clock_size(settings.clock_size);
-    ui.set_preview_time(Local::now().format("%H:%M").to_string().into());
+    ui.set_preview_color(slint::Color::from_rgb_u8(settings.glass_rgb.0, settings.glass_rgb.1, settings.glass_rgb.2));
+    ui.set_preview_clock_color(slint::Color::from_rgb_u8(255, 255, 255));
+    ui.set_preview_date_color(slint::Color::from_rgb_u8(
+        settings.date_rgb.0, settings.date_rgb.1, settings.date_rgb.2,
+    ));
+    refresh_clock_preview(&ui);
     ui.set_glass_clarity(f32::from(settings.glass_clarity));
     ui.set_glass_gloss(f32::from(settings.glass_gloss));
     ui.set_glass_warmth(f32::from(settings.glass_warmth));
@@ -98,6 +114,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.set_footer_status("Rainmeter found · StretchedClock folder missing".into());
     }
 
+    if let Err(error) = font_registration {
+        eprintln!("Orrune font preview warning: {error}");
+        ui.set_footer_status(format!("Bundled font preview unavailable: {error}").into());
+    }
+
     {
         let ui_weak = ui.as_weak();
         ui.on_page_selected(move |page| {
@@ -118,17 +139,28 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
 
     {
+        let skin_root = skin_root.clone();
         let ui_weak = ui.as_weak();
         ui.on_font_target_changed(move |target| {
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_font_target(target.clone().into());
                 if target == "Date" {
-                    ui.set_current_font(ui.get_date_font());
-                    ui.set_font_weight(ui.get_date_font_weight());
+                    let family = ui.get_date_font().to_string();
+                    let weight = ui.get_date_font_weight();
+                    let selected = update_font_weight_ui(
+                        &ui, skin_root.as_deref(), &family, weight,
+                    );
+                    ui.set_date_font_weight(selected);
+                    ui.set_current_font(family.into());
                     ui.set_font_tracking(ui.get_date_tracking());
                 } else {
-                    ui.set_current_font(ui.get_clock_font());
-                    ui.set_font_weight(ui.get_clock_font_weight());
+                    let family = ui.get_clock_font().to_string();
+                    let weight = ui.get_clock_font_weight();
+                    let selected = update_font_weight_ui(
+                        &ui, skin_root.as_deref(), &family, weight,
+                    );
+                    ui.set_clock_font_weight(selected);
+                    ui.set_current_font(family.into());
                     ui.set_font_tracking(ui.get_clock_tracking());
                 }
             }
@@ -138,29 +170,38 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     {
         let bridge = bridge.clone();
         let skin = skin.clone();
+        let skin_root = skin_root.clone();
         let ui_weak = ui.as_weak();
         ui.on_font_selected(move |font| {
             let Some(ui) = ui_weak.upgrade() else { return };
             let target = ui.get_font_target().to_string();
             let selected = font.to_string();
-            let (key, meter) = if target == "Date" {
-                ("DateFont", "MeterDate")
+            let (key, weight_key, meter, current_weight) = if target == "Date" {
+                ("DateFont", "DateFontWeight", "MeterDate", ui.get_date_font_weight())
             } else {
-                ("ClockFont", "MeterClock")
+                ("ClockFont", "ClockFontWeight", "MeterClock", ui.get_clock_font_weight())
             };
+            let selected_weight = update_font_weight_ui(
+                &ui, skin_root.as_deref(), &selected, current_weight,
+            );
             commit_setting_group(
                 &bridge,
                 &skin,
-                vec![(key.to_string(), selected.clone())],
+                vec![
+                    (key.to_string(), selected.clone()),
+                    (weight_key.to_string(), selected_weight.to_string()),
+                ],
                 &[meter],
                 &ui_weak,
-                "Font family retained by Rainmeter.",
+                "Font family and supported weight retained by Rainmeter.",
             );
             ui.set_current_font(selected.clone().into());
             if target == "Date" {
                 ui.set_date_font(selected.into());
+                ui.set_date_font_weight(selected_weight);
             } else {
                 ui.set_clock_font(selected.into());
+                ui.set_clock_font_weight(selected_weight);
             }
         });
     }
@@ -169,8 +210,9 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let bridge = bridge.clone();
         let skin = skin.clone();
         let ui_weak = ui.as_weak();
-        ui.on_weight_selected(move |weight| {
+        ui.on_weight_selected(move |weight_label| {
             let Some(ui) = ui_weak.upgrade() else { return };
+            let Ok(weight) = weight_label.to_string().parse::<i32>() else { return };
             let target = ui.get_font_target().to_string();
             let (key, meter) = if target == "Date" {
                 ("DateFontWeight", "MeterDate")
@@ -187,6 +229,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 "Font weight retained by Rainmeter.",
             );
             ui.set_font_weight(weight);
+            ui.set_font_weight_label(weight.to_string().into());
             if target == "Date" {
                 ui.set_date_font_weight(weight);
             } else {
@@ -307,6 +350,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_time_format(format_label.into());
+                refresh_clock_preview(&ui);
             }
         });
     }
@@ -327,6 +371,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_date_format(format_label.into());
+                refresh_clock_preview(&ui);
             }
         });
     }
@@ -349,6 +394,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             );
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_date_case(date_case.into());
+                refresh_clock_preview(&ui);
             }
         });
     }
@@ -602,12 +648,102 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let ui_weak = ui.as_weak();
     timer.start(TimerMode::Repeated, Duration::from_secs(1), move || {
         if let Some(ui) = ui_weak.upgrade() {
-            ui.set_preview_time(Local::now().format("%H:%M").to_string().into());
+            refresh_clock_preview(&ui);
         }
     });
 
     ui.run()?;
     Ok(())
+}
+
+fn font_weight_for_family(
+    skin_root: Option<&std::path::Path>,
+    family: &str,
+    requested: i32,
+) -> i32 {
+    let (options, _) = fonts::weight_profile(skin_root, family);
+    options
+        .into_iter()
+        .min_by_key(|candidate| {
+            let distance = (*candidate - requested).abs();
+            let tie_break = if *candidate >= requested { 0 } else { 1 };
+            (distance, tie_break)
+        })
+        .unwrap_or(400)
+}
+
+fn update_font_weight_ui(
+    ui: &MainWindow,
+    skin_root: Option<&std::path::Path>,
+    family: &str,
+    requested: i32,
+) -> i32 {
+    let (options, description) = fonts::weight_profile(skin_root, family);
+    let selected = options
+        .iter()
+        .copied()
+        .min_by_key(|candidate| {
+            let distance = (*candidate - requested).abs();
+            let tie_break = if *candidate >= requested { 0 } else { 1 };
+            (distance, tie_break)
+        })
+        .unwrap_or(400);
+    let model = options
+        .iter()
+        .take(8)
+        .map(|weight| SharedString::from(weight.to_string()))
+        .collect::<Vec<_>>();
+    ui.set_font_weight_options(ModelRc::new(VecModel::from(model)));
+    ui.set_font_weight_info(description.into());
+    ui.set_font_weight(selected);
+    ui.set_font_weight_label(selected.to_string().into());
+    selected
+}
+
+fn refresh_clock_preview(ui: &MainWindow) {
+    let now = Local::now();
+    let time_format = ui.get_time_format();
+    let time = match time_format.as_str() {
+        "12H PAD" => now.format("%I:%M").to_string(),
+        "24H" => now.format("%H:%M").to_string(),
+        _ => {
+            let hour = now.format("%I").to_string();
+            format!("{}:{}", hour.trim_start_matches('0'), now.format("%M"))
+        }
+    };
+
+    let date_format = ui.get_date_format();
+    let date = match date_format.as_str() {
+        "SHORT" => now.format("%a, %b %-d").to_string(),
+        "NUMERIC" => now.format("%d.%m.%Y").to_string(),
+        "DAY" => now.format("%A").to_string(),
+        _ => now.format("%A, %B %-d").to_string(),
+    };
+
+    let date_case = ui.get_date_case();
+    let date = match date_case.as_str() {
+        "Upper" => date.to_uppercase(),
+        "Lower" => date.to_lowercase(),
+        "Proper" => proper_case(&date),
+        _ => date,
+    };
+
+    ui.set_preview_time(time.into());
+    ui.set_preview_date(date.into());
+}
+
+fn proper_case(value: &str) -> String {
+    value
+        .split_whitespace()
+        .map(|word| {
+            let mut chars = word.chars();
+            match chars.next() {
+                Some(first) => first.to_uppercase().collect::<String>() + &chars.as_str().to_lowercase(),
+                None => String::new(),
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }
 
 fn set_font_options_model(ui: &MainWindow, catalog: &[String], query: &str) {
