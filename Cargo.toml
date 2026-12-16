@@ -1,0 +1,17 @@
+[package]
+name = "orrune-studio"
+version = "0.1.0"
+edition = "2024"
+description = "A lightweight native settings studio for the Orrune/Rainmeter stretched clock."
+license = "LicenseRef-Proprietary-Personal"
+build = "build.rs"
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+slint = { version = "1.19.1", default-features = false, features = ["std", "compat-1-18", "accessibility", "backend-winit", "renderer-software"] }
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61.2", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging"] }
+
+[build-dependencies]
+slint-build = "1.19.1"

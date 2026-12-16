@@ -1,0 +1,64 @@
+name: Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build-windows:
+    name: Build Orrune Studio (Windows x64)
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+
+      - name: Cache Cargo dependencies
+        uses: Swatinem/rust-cache@v2
+
+      - name: Format Rust source
+        run: cargo fmt --all
+
+      - name: Run tests
+        run: cargo test --all-targets
+
+      - name: Build release executable
+        run: cargo build --release --target x86_64-pc-windows-msvc
+
+      - name: Package executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          Copy-Item target/x86_64-pc-windows-msvc/release/orrune-studio.exe dist/OrruneStudio.exe
+          @'
+          Orrune Studio - Phase 01 Preview
+
+          Requirements:
+          - Windows 10/11 x64
+          - Rainmeter installed
+          - The StretchedClock skin installed in the Rainmeter Skins folder
+
+          Start OrruneStudio.exe. Use Reconnect to activate the clock, then test size and colour.
+          This preview only implements the first two controls. Keep your existing Rainmeter skin backup.
+          '@ | Set-Content dist/README-FIRST.txt
+
+      - name: Upload Windows build
+        uses: actions/upload-artifact@v4
+        with:
+          name: OrruneStudio-Windows-x64
+          path: dist/*
+          if-no-files-found: error
