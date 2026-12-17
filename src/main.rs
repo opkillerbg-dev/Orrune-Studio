@@ -103,7 +103,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_is_connected(rainmeter_running && skin_found);
     if rainmeter_running && skin_found {
         ui.set_connection_status("Rainmeter detected".into());
-        ui.set_connection_detail("StretchedClock is connected. Changes preview live and are retained by Rainmeter.".into());
+        ui.set_connection_detail("Orrune is connected. Changes preview live and are retained by Rainmeter.".into());
         ui.set_footer_status("Connected · Existing clock settings loaded".into());
     } else if !rainmeter_running {
         ui.set_connection_status("Rainmeter not running".into());
@@ -111,8 +111,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.set_footer_status("Waiting for Rainmeter".into());
     } else {
         ui.set_connection_status("Clock skin not found".into());
-        ui.set_connection_detail("Install the StretchedClock folder into your Rainmeter Skins folder, then choose Reconnect.".into());
-        ui.set_footer_status("Rainmeter found · StretchedClock folder missing".into());
+        ui.set_connection_detail("Install the Orrune skin in your Rainmeter Skins folder, then choose Reconnect.".into());
+        ui.set_footer_status("Rainmeter found · Orrune skin folder missing".into());
     }
 
     if let Err(error) = font_registration {
@@ -600,7 +600,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ("LightAngle".to_string(), values.3.to_string()),
                 ("SheenPower".to_string(), values.4.to_string()),
             ];
-            let persist_result = skin.as_ref().ok_or_else(|| "StretchedClock skin folder was not found.".to_string())
+            let persist_result = skin.as_ref().ok_or_else(|| "Orrune skin folder was not found.".to_string())
                 .and_then(|skin| skin.persist_values(&updates).map_err(|error| error.to_string()));
             let preview_result = bridge.borrow().preview_glass_settings(values.0, values.1, values.2, values.3, values.4);
             if let Some(ui) = ui_weak.upgrade() {
@@ -619,7 +619,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             #[cfg(windows)]
             {
                 let Some(path) = rfd::FileDialog::new()
-                    .set_title("Select the StretchedClock skin folder")
+                    .set_title("Select the Orrune skin folder")
                     .pick_folder()
                 else { return };
 
@@ -673,8 +673,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     Ok(()) => {
                         ui.set_is_connected(true);
                         ui.set_connection_status("Rainmeter detected".into());
-                        ui.set_connection_detail("Rainmeter received the command to activate StretchedClock.".into());
-                        ui.set_footer_status("Connected · StretchedClock activation requested".into());
+                        ui.set_connection_detail("Rainmeter received the command to activate Orrune.".into());
+                        ui.set_footer_status("Connected · Orrune activation requested".into());
                     }
                     Err(error) => {
                         ui.set_is_connected(false);
@@ -836,7 +836,7 @@ fn commit_setting_group(
 ) {
     let persist_result = skin
         .as_ref()
-        .ok_or_else(|| "StretchedClock skin folder was not found.".to_string())
+        .ok_or_else(|| "Orrune skin folder was not found.".to_string())
         .and_then(|skin| skin.persist_values(&updates).map_err(|error| error.to_string()));
     let preview_result = bridge.borrow().preview_variables(&updates, meters);
     if let Some(ui) = ui_weak.upgrade() {
@@ -989,7 +989,7 @@ fn apply_tint(
     ];
     let save_result = if persist {
         skin.as_ref()
-            .ok_or_else(|| "StretchedClock skin folder was not found.".to_string())
+            .ok_or_else(|| "Orrune skin folder was not found.".to_string())
             .and_then(|skin| skin.persist_values(&updates).map_err(|error| error.to_string()))
     } else {
         Ok(())

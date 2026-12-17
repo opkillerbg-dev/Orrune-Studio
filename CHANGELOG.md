@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — Orrune skin identity and migration support
+
+- Renamed the Rainmeter skin identity to Orrune: the skin folder is Orrune and its main config is Orrune.ini.
+- Updated Studio discovery to prefer Orrune across common Rainmeter locations.
+- Made Rainmeter bang commands target the selected config path and main INI instead of hardcoding StretchedClock.
+- Preserved support for existing StretchedClock installs using Stretched Clock.ini.
+- Kept the original Rainmeter Settings panel and Lua logic as a temporary fallback; removal is deferred until Studio feature parity is tested.
+- Documented the source-verified gap between current Studio typography controls and variables consumed by the supplied skin.
+
 ## 0.4.0 — Custom skin discovery and connection setup
 
 - Added a native Windows folder picker for custom StretchedClock installations.

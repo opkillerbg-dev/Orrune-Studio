@@ -45,21 +45,29 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/orrune-studio.exe dist/OrruneStudio.exe
           @'
-          Orrune Studio - Phase 04 (v0.4.0)
+          Orrune Studio - Phase 05 (v0.5.0)
 
           Requirements:
           - Windows 10/11 x64
           - Rainmeter installed
-          - An existing StretchedClock skin installation
+          - Either the renamed Orrune skin or an existing StretchedClock installation
 
-          Start OrruneStudio.exe with Rainmeter running.
-          On Overview, use Browse to select the StretchedClock root folder containing:
-          - Stretched Clock.ini
-          - @Resources/Variables.inc
+          New installation (skin package supplied separately):
+          1. Extract the separately supplied Orrune.zip into the Rainmeter Skins folder.
+          2. In Rainmeter Manage, load Orrune/Orrune.ini.
+
+          Existing installation:
+          - StretchedClock/Stretched Clock.ini remains supported.
+
+          Start OrruneStudio.exe with Rainmeter running. On Overview, use Auto Detect
+          to prefer Orrune, or Browse to select the root folder containing Orrune.ini
+          (legacy folders containing Stretched Clock.ini are also accepted) and
+          @Resources/Variables.inc.
 
           Restart Orrune Studio after selecting a custom folder. Use Auto Detect to clear
-          the saved custom folder and return to automatic discovery. Keep your existing
-          Variables.inc backup and original Rainmeter settings panel intact.
+          the saved custom folder and return to automatic discovery. Keep the Variables.inc
+          backup and original Rainmeter Settings panel intact until Studio feature parity
+          has been tested and accepted.
           '@ | Set-Content dist/README-FIRST.txt
 
       - name: Upload Windows build

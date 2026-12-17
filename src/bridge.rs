@@ -15,27 +15,34 @@ impl RainmeterBridge {
     }
 
     pub fn connect_or_load(&self) -> Result<(), String> {
-        self.skin.as_ref().ok_or_else(|| {
-            "StretchedClock skin folder was not found. Install the skin in your Rainmeter Skins folder, then choose Reconnect.".to_string()
+        let skin = self.skin.as_ref().ok_or_else(|| {
+            "Orrune skin folder was not found. Install Orrune in your Rainmeter Skins folder, then choose Reconnect.".to_string()
         })?;
         if !self.detected() {
             return Err("Rainmeter is not running. Start Rainmeter, then choose Reconnect.".to_string());
         }
-        platform::send_bang("[!ActivateConfig \"StretchedClock\" \"Stretched Clock.ini\"]")
+        platform::send_bang(&format!(
+            "[!ActivateConfig \"{}\" \"{}\"]",
+            skin.rainmeter_config, skin.main_ini_file
+        ))
     }
 
     pub fn preview_clock_size(&self, size: u16) -> Result<(), String> {
-        ensure_skin(&self.skin)?;
+        let skin = ensure_skin(&self.skin)?;
         platform::send_bang(&format!(
-            "[!SetVariable \"ClockSize\" \"{size}\" \"StretchedClock\"][!UpdateMeter \"MeterClock\" \"StretchedClock\"][!Redraw \"StretchedClock\"]"
+            "[!SetVariable \"ClockSize\" \"{size}\" \"{}\"][!UpdateMeter \"MeterClock\" \"{}\"][!Redraw \"{}\"]",
+            skin.rainmeter_config, skin.rainmeter_config, skin.rainmeter_config
         ))
     }
 
     pub fn preview_color(&self, hex: &str, rgb: (u8, u8, u8)) -> Result<(), String> {
-        ensure_skin(&self.skin)?;
+        let skin = ensure_skin(&self.skin)?;
         platform::send_bang(&format!(
-            "[!SetVariable \"GlassHex\" \"{hex}\" \"StretchedClock\"][!SetVariable \"GlassR\" \"{}\" \"StretchedClock\"][!SetVariable \"GlassG\" \"{}\" \"StretchedClock\"][!SetVariable \"GlassB\" \"{}\" \"StretchedClock\"][!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"StretchedClock\"][!Redraw \"StretchedClock\"]",
-            rgb.0, rgb.1, rgb.2
+            "[!SetVariable \"GlassHex\" \"{hex}\" \"{config}\"][!SetVariable \"GlassR\" \"{r}\" \"{config}\"][!SetVariable \"GlassG\" \"{g}\" \"{config}\"][!SetVariable \"GlassB\" \"{b}\" \"{config}\"][!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"{config}\"][!Redraw \"{config}\"]",
+            config = skin.rainmeter_config,
+            r = rgb.0,
+            g = rgb.1,
+            b = rgb.2
         ))
     }
 
@@ -45,7 +52,8 @@ impl RainmeterBridge {
         values: &[(String, String)],
         meters: &[&str],
     ) -> Result<(), String> {
-        ensure_skin(&self.skin)?;
+        let skin = ensure_skin(&self.skin)?;
+        let config = &skin.rainmeter_config;
         let mut command = String::new();
         for (key, value) in values {
             if key.is_empty() || !key.chars().all(|ch| ch.is_ascii_alphanumeric()) {
@@ -57,17 +65,17 @@ impl RainmeterBridge {
                 return Err("A setting value contained unsupported Rainmeter command characters.".to_string());
             }
             command.push_str(&format!(
-                "[!SetVariable \"{key}\" \"{value}\" \"StretchedClock\"]"
+                "[!SetVariable \"{key}\" \"{value}\" \"{config}\"]"
             ));
         }
         for (key, _) in values {
             match key.as_str() {
-                "TimeFormat" => command.push_str(
-                    "[!UpdateMeasure \"MeasureTime\" \"StretchedClock\"]"
-                ),
-                "DateFormat" => command.push_str(
-                    "[!UpdateMeasure \"MeasureDate\" \"StretchedClock\"]"
-                ),
+                "TimeFormat" => command.push_str(&format!(
+                    "[!UpdateMeasure \"MeasureTime\" \"{config}\"]"
+                )),
+                "DateFormat" => command.push_str(&format!(
+                    "[!UpdateMeasure \"MeasureDate\" \"{config}\"]"
+                )),
                 _ => {}
             }
         }
@@ -76,10 +84,10 @@ impl RainmeterBridge {
                 return Err("A meter name contained unsupported characters.".to_string());
             }
             command.push_str(&format!(
-                "[!UpdateMeter \"{meter}\" \"StretchedClock\"]"
+                "[!UpdateMeter \"{meter}\" \"{config}\"]"
             ));
         }
-        command.push_str("[!Redraw \"StretchedClock\"]");
+        command.push_str(&format!("[!Redraw \"{config}\"]"));
         platform::send_bang(&command)
     }
 
@@ -92,7 +100,8 @@ impl RainmeterBridge {
         light_angle: u8,
         sheen_power: u8,
     ) -> Result<(), String> {
-        ensure_skin(&self.skin)?;
+        let skin = ensure_skin(&self.skin)?;
+        let config = &skin.rainmeter_config;
         let values = [
             ("GlassClarity", clarity.min(100).to_string()),
             ("GlassGloss", gloss.min(100).to_string()),
@@ -103,22 +112,20 @@ impl RainmeterBridge {
         let mut commands = String::new();
         for (key, value) in values {
             commands.push_str(&format!(
-                "[!SetVariable \"{key}\" \"{value}\" \"StretchedClock\"]"
+                "[!SetVariable \"{key}\" \"{value}\" \"{config}\"]"
             ));
         }
-        commands.push_str(
-            "[!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"StretchedClock\"][!Redraw \"StretchedClock\"]",
-        );
+        commands.push_str(&format!(
+            "[!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"{config}\"][!Redraw \"{config}\"]"
+        ));
         platform::send_bang(&commands)
     }
 }
 
-fn ensure_skin(skin: &Option<SkinConfig>) -> Result<(), String> {
-    if skin.is_none() {
-        Err("StretchedClock skin folder was not found. Install the skin in your Rainmeter Skins folder.".to_string())
-    } else {
-        Ok(())
-    }
+fn ensure_skin(skin: &Option<SkinConfig>) -> Result<&SkinConfig, String> {
+    skin.as_ref().ok_or_else(|| {
+        "Orrune skin folder was not found. Install the skin in your Rainmeter Skins folder.".to_string()
+    })
 }
 
 #[cfg(windows)]

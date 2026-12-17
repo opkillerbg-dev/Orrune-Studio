@@ -1,8 +1,8 @@
 [package]
 name = "orrune-studio"
-version = "0.4.0"
+version = "0.5.0"
 edition = "2024"
-description = "A lightweight native settings studio for the Orrune/Rainmeter stretched clock."
+description = "A lightweight native settings studio for the Orrune Rainmeter clock skin."
 license = "LicenseRef-Proprietary-Personal"
 build = "build.rs"
 

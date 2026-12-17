@@ -2,13 +2,17 @@ use std::{
     collections::HashMap,
     fs,
     io,
-    path::{Path, PathBuf},
+    path::{Component, Path, PathBuf},
 };
 
 #[derive(Debug, Clone)]
 pub struct SkinConfig {
     pub root: PathBuf,
     pub variables_file: PathBuf,
+    /// Main Rainmeter config file (Orrune.ini or the legacy Stretched Clock.ini).
+    pub main_ini_file: String,
+    /// Rainmeter config path relative to the Skins directory.
+    pub rainmeter_config: String,
 }
 
 #[derive(Debug, Clone)]
@@ -48,18 +52,31 @@ impl SkinConfig {
             .find_map(|root| Self::from_root(root).ok())
     }
 
-    /// Validate a StretchedClock root without modifying any files.
+    /// Validate an Orrune root, while continuing to accept existing StretchedClock installs.
     pub fn from_root(root: impl AsRef<Path>) -> Result<Self, String> {
         let root = root.as_ref().canonicalize()
             .map_err(|error| format!("Could not access the selected folder: {error}"))?;
-        if !root.join("Stretched Clock.ini").is_file() {
-            return Err("The selected folder does not contain Stretched Clock.ini. Choose the StretchedClock skin root folder.".to_string());
-        }
+
+        let main_ini_file = if root.join("Orrune.ini").is_file() {
+            "Orrune.ini"
+        } else if root.join("Stretched Clock.ini").is_file() {
+            "Stretched Clock.ini"
+        } else {
+            return Err("The selected folder must contain Orrune.ini (or the legacy Stretched Clock.ini) and @Resources/Variables.inc.".to_string());
+        };
+
         let variables_file = root.join("@Resources").join("Variables.inc");
         if !variables_file.is_file() {
             return Err("The selected folder does not contain @Resources/Variables.inc.".to_string());
         }
-        Ok(Self { root, variables_file })
+
+        let rainmeter_config = rainmeter_config_name(&root)?;
+        Ok(Self {
+            root,
+            variables_file,
+            main_ini_file: main_ini_file.to_string(),
+            rainmeter_config,
+        })
     }
 
     /// Store a validated custom skin root in the user's roaming application data.
@@ -166,28 +183,65 @@ fn load_custom_skin_root() -> Option<PathBuf> {
 /// Short status text for the Overview connection card.
 pub fn skin_location_status() -> String {
     match load_custom_skin_root() {
-        Some(root) if SkinConfig::from_root(&root).is_ok() => "Custom StretchedClock folder selected.".to_string(),
+        Some(root) if SkinConfig::from_root(&root).is_ok() => "Custom Rainmeter skin folder selected.".to_string(),
         Some(_) => "Saved folder unavailable; automatic discovery is being used.".to_string(),
         None => "Using automatic Rainmeter skin discovery.".to_string(),
     }
 }
 
 fn candidate_paths() -> Vec<PathBuf> {
-    let mut candidates = Vec::new();
+    let mut skins_roots = Vec::new();
     if let Ok(profile) = std::env::var("USERPROFILE") {
         let home = PathBuf::from(profile);
-        candidates.push(home.join("Documents/Rainmeter/Skins/StretchedClock"));
-        candidates.push(home.join("OneDrive/Documents/Rainmeter/Skins/StretchedClock"));
+        skins_roots.push(home.join("Documents/Rainmeter/Skins"));
+        skins_roots.push(home.join("OneDrive/Documents/Rainmeter/Skins"));
     }
     for variable in ["OneDrive", "OneDriveConsumer", "OneDriveCommercial"] {
         if let Ok(directory) = std::env::var(variable) {
-            candidates.push(PathBuf::from(directory).join("Documents/Rainmeter/Skins/StretchedClock"));
+            skins_roots.push(PathBuf::from(directory).join("Documents/Rainmeter/Skins"));
         }
     }
     if let Ok(appdata) = std::env::var("APPDATA") {
-        candidates.push(PathBuf::from(appdata).join("Rainmeter/Skins/StretchedClock"));
+        skins_roots.push(PathBuf::from(appdata).join("Rainmeter/Skins"));
     }
+
+    // Search every common location for Orrune before falling back to any legacy folder.
+    let mut candidates = skins_roots.iter().map(|root| root.join("Orrune")).collect::<Vec<_>>();
+    candidates.extend(skins_roots.into_iter().map(|root| root.join("StretchedClock")));
     candidates
+}
+
+fn rainmeter_config_name(root: &Path) -> Result<String, String> {
+    let skins_root = root.ancestors().find(|ancestor| {
+        ancestor.file_name()
+            .map(|name| name.to_string_lossy().eq_ignore_ascii_case("Skins"))
+            .unwrap_or(false)
+    });
+
+    let config_path = if let Some(skins_root) = skins_root {
+        root.strip_prefix(skins_root)
+            .map(Path::to_path_buf)
+            .map_err(|_| "Could not resolve the Rainmeter config path.".to_string())?
+    } else {
+        root.file_name()
+            .map(PathBuf::from)
+            .ok_or_else(|| "The selected skin folder must have a valid folder name.".to_string())?
+    };
+
+    let config_name = config_path.components()
+        .filter_map(|component| match component {
+            Component::Normal(name) => Some(name.to_string_lossy().into_owned()),
+            _ => None,
+        })
+        .collect::<Vec<_>>()
+        .join("\");
+
+    if config_name.is_empty()
+        || config_name.chars().any(|ch| matches!(ch, '"' | '[' | ']' | '\r' | '\n'))
+    {
+        return Err("The selected folder name contains characters Rainmeter cannot safely use.".to_string());
+    }
+    Ok(config_name)
 }
 
 fn parse_variables(text: &str) -> HashMap<String, String> {
@@ -319,23 +373,55 @@ mod tests {
     }
 
     #[test]
-    fn validates_selected_stretched_clock_root() {
+    fn validates_selected_orrune_root() {
         use std::time::{SystemTime, UNIX_EPOCH};
         let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         let root = std::env::temp_dir().join(format!("orrune-skin-test-{}-{unique}", std::process::id()));
         fs::create_dir_all(root.join("@Resources")).unwrap();
-        fs::write(root.join("Stretched Clock.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("Orrune.ini"), "[Rainmeter]\n").unwrap();
         fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
 
         let skin = SkinConfig::from_root(&root).unwrap();
         assert!(skin.root.is_dir());
+        assert_eq!(skin.main_ini_file, "Orrune.ini");
+        assert_eq!(skin.rainmeter_config, root.file_name().unwrap().to_string_lossy().into_owned());
         assert_eq!(skin.variables_file.file_name().and_then(|name| name.to_str()), Some("Variables.inc"));
         assert_eq!(skin.variables_file.parent().and_then(Path::file_name).and_then(|name| name.to_str()), Some("@Resources"));
         fs::remove_dir_all(root).unwrap();
     }
 
     #[test]
-    fn rejects_folder_without_stretched_clock_files() {
+    fn resolves_nested_rainmeter_config_path() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let skins_root = std::env::temp_dir().join(format!("orrune-rainmeter-test-{}-{unique}", std::process::id())).join("Skins");
+        let root = skins_root.join("My Collection").join("Orrune");
+        fs::create_dir_all(root.join("@Resources")).unwrap();
+        fs::write(root.join("Orrune.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
+
+        let skin = SkinConfig::from_root(&root).unwrap();
+        assert_eq!(skin.rainmeter_config, "My Collection\\Orrune");
+        fs::remove_dir_all(skins_root.parent().unwrap()).unwrap();
+    }
+
+    #[test]
+    fn accepts_legacy_stretched_clock_root() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("orrune-legacy-skin-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(root.join("@Resources")).unwrap();
+        fs::write(root.join("Stretched Clock.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
+
+        let skin = SkinConfig::from_root(&root).unwrap();
+        assert_eq!(skin.main_ini_file, "Stretched Clock.ini");
+        assert_eq!(skin.rainmeter_config, root.file_name().unwrap().to_string_lossy().into_owned());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn rejects_folder_without_orrune_or_legacy_skin_files() {
         use std::time::{SystemTime, UNIX_EPOCH};
         let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         let root = std::env::temp_dir().join(format!("orrune-invalid-skin-test-{}-{unique}", std::process::id()));
