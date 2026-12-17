@@ -1099,18 +1099,22 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     {
         let bridge = bridge.clone();
+        let connection_state = connection_state.clone();
         let ui_weak = ui.as_weak();
         ui.on_reconnect(move || {
             let result = bridge.borrow().connect_or_load();
             if let Some(ui) = ui_weak.upgrade() {
                 match result {
                     Ok(()) => {
+                        // Force the status timer to re-confirm even when Orrune was already active.
+                        connection_state.set((bridge.borrow().detected(), false));
                         ui.set_is_connected(false);
                         ui.set_connection_status("Orrune activation requested".into());
                         ui.set_connection_detail("Rainmeter received the activation request. Studio will confirm when the clock is loaded.".into());
                         ui.set_footer_status("Activation requested · waiting for Rainmeter".into());
                     }
                     Err(error) => {
+                        connection_state.set((bridge.borrow().detected(), false));
                         ui.set_is_connected(false);
                         ui.set_connection_status("Connection needs attention".into());
                         ui.set_connection_detail(error.clone().into());

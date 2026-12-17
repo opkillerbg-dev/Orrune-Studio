@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.1 — Reconnect status edge case
+
+- Reset the cached connection state after a Reconnect request so the status timer re-confirms Orrune even when the skin was already active.
+- Preserve the explicit waiting state until Rainmeter confirms the loaded skin window.
+
 ## 0.14.0 — Connection-state and error-reporting reliability
 
 - Added Rainmeter query 5101 to verify that the selected Orrune config is actually loaded before Studio reports an active connection.

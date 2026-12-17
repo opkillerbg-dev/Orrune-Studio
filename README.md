@@ -6,9 +6,9 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 14 — Connection-state and error-reporting reliability**
+**Phase 14.1 — Reconnect status edge-case fix**
 
-The Home connection indicator now checks whether Rainmeter has actually loaded the selected Orrune config, rather than treating any running Rainmeter window plus an existing folder as a connection. It updates while Studio is open and waits for activation to be confirmed after Reconnect. Clock-size saves now report live bridge failures instead of silently discarding them. The Studio theme page and local theme preference remain unchanged.
+The connection indicator now resets its cached state whenever Reconnect is used, so it re-confirms the loaded Orrune config even when the clock was already active. This prevents the status from remaining stuck on “activation requested”.
 
 ### Home
 - Uses Rainmeter query 5101 to distinguish a loaded Orrune config from Rainmeter merely running; the status updates while Studio is open.
