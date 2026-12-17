@@ -2,7 +2,7 @@ use std::{
     collections::HashMap,
     fs,
     io,
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 #[derive(Debug, Clone)]
@@ -35,15 +35,58 @@ pub struct InitialSettings {
 }
 
 impl SkinConfig {
+    /// Discover the selected skin first, then fall back to common Rainmeter locations.
     pub fn discover() -> Option<Self> {
-        for root in candidate_paths() {
-            let main_ini = root.join("Stretched Clock.ini");
-            let variables_file = root.join("@Resources").join("Variables.inc");
-            if main_ini.is_file() && variables_file.is_file() {
-                return Some(Self { root, variables_file });
+        if let Some(root) = load_custom_skin_root() {
+            if let Ok(skin) = Self::from_root(root) {
+                return Some(skin);
             }
         }
-        None
+
+        candidate_paths()
+            .into_iter()
+            .find_map(|root| Self::from_root(root).ok())
+    }
+
+    /// Validate a StretchedClock root without modifying any files.
+    pub fn from_root(root: impl AsRef<Path>) -> Result<Self, String> {
+        let root = root.as_ref().canonicalize()
+            .map_err(|error| format!("Could not access the selected folder: {error}"))?;
+        if !root.join("Stretched Clock.ini").is_file() {
+            return Err("The selected folder does not contain Stretched Clock.ini. Choose the StretchedClock skin root folder.".to_string());
+        }
+        let variables_file = root.join("@Resources").join("Variables.inc");
+        if !variables_file.is_file() {
+            return Err("The selected folder does not contain @Resources/Variables.inc.".to_string());
+        }
+        Ok(Self { root, variables_file })
+    }
+
+    /// Store a validated custom skin root in the user's roaming application data.
+    pub fn save_custom_root(root: impl AsRef<Path>) -> Result<Self, String> {
+        let skin = Self::from_root(root)?;
+        let settings_file = custom_skin_path_file()
+            .ok_or_else(|| "Windows did not provide an APPDATA folder for Orrune Studio settings.".to_string())?;
+        let parent = settings_file.parent()
+            .ok_or_else(|| "Could not resolve the Orrune Studio settings folder.".to_string())?;
+        fs::create_dir_all(parent)
+            .map_err(|error| format!("Could not create the Orrune Studio settings folder: {error}"))?;
+        fs::write(&settings_file, skin.root.to_string_lossy().as_bytes())
+            .map_err(|error| format!("Could not save the selected skin folder: {error}"))?;
+        Ok(skin)
+    }
+
+    /// Remove the custom root so the next launch uses automatic discovery again.
+    pub fn clear_custom_root() -> io::Result<()> {
+        if let Some(settings_file) = custom_skin_path_file() {
+            match fs::remove_file(settings_file) {
+                Ok(()) => Ok(()),
+                Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+                Err(error) => Err(error),
+            }
+        } else {
+            Ok(())
+        }
     }
 
     pub fn read_settings(&self) -> InitialSettings {
@@ -103,6 +146,29 @@ impl SkinConfig {
         let backup = self.variables_file.with_extension("inc.orrune-backup");
         fs::copy(&self.variables_file, &backup)?;
         fs::write(&self.variables_file, updated)
+    }
+}
+
+
+fn custom_skin_path_file() -> Option<PathBuf> {
+    std::env::var_os("APPDATA")
+        .map(PathBuf::from)
+        .map(|appdata| appdata.join("OrruneStudio").join("skin-path.txt"))
+}
+
+fn load_custom_skin_root() -> Option<PathBuf> {
+    let path = custom_skin_path_file()?;
+    let value = fs::read_to_string(path).ok()?;
+    let trimmed = value.trim();
+    if trimmed.is_empty() { None } else { Some(PathBuf::from(trimmed)) }
+}
+
+/// Short status text for the Overview connection card.
+pub fn skin_location_status() -> String {
+    match load_custom_skin_root() {
+        Some(root) if SkinConfig::from_root(&root).is_ok() => "Custom StretchedClock folder selected.".to_string(),
+        Some(_) => "Saved folder unavailable; automatic discovery is being used.".to_string(),
+        None => "Using automatic Rainmeter skin discovery.".to_string(),
     }
 }
 
@@ -250,5 +316,32 @@ mod tests {
         let input = "[Variables]\nClockSize=195\n[Next]\nKeep=1\n";
         let output = update_ini_key(input, "Variables", "GlassB", "42");
         assert!(output.contains("ClockSize=195\r\nGlassB=42\r\n[Next]"));
+    }
+
+    #[test]
+    fn validates_selected_stretched_clock_root() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("orrune-skin-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(root.join("@Resources")).unwrap();
+        fs::write(root.join("Stretched Clock.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
+
+        let skin = SkinConfig::from_root(&root).unwrap();
+        assert!(skin.root.is_dir());
+        assert_eq!(skin.variables_file.file_name().and_then(|name| name.to_str()), Some("Variables.inc"));
+        assert_eq!(skin.variables_file.parent().and_then(Path::file_name).and_then(|name| name.to_str()), Some("@Resources"));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn rejects_folder_without_stretched_clock_files() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("orrune-invalid-skin-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(&root).unwrap();
+        let result = SkinConfig::from_root(&root);
+        assert!(result.is_err());
+        fs::remove_dir_all(root).unwrap();
     }
 }

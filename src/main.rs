@@ -99,6 +99,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let rainmeter_running = bridge.borrow().detected();
     let skin_found = skin.is_some();
+    ui.set_skin_location_detail(config::skin_location_status().into());
     ui.set_is_connected(rainmeter_running && skin_found);
     if rainmeter_running && skin_found {
         ui.set_connection_status("Rainmeter detected".into());
@@ -607,6 +608,56 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                     (Ok(()), Ok(())) => ui.set_footer_status("Glass settings retained by Rainmeter".into()),
                     (Err(error), _) => ui.set_footer_status(format!("Preview updated; settings file write failed: {error}").into()),
                     (Ok(()), Err(error)) => ui.set_footer_status(format!("Settings retained; Rainmeter update failed: {error}").into()),
+                }
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_choose_skin_folder(move || {
+            #[cfg(windows)]
+            {
+                let Some(path) = rfd::FileDialog::new()
+                    .set_title("Select the StretchedClock skin folder")
+                    .pick_folder()
+                else { return };
+
+                match config::SkinConfig::save_custom_root(&path) {
+                    Ok(skin) => {
+                        if let Some(ui) = ui_weak.upgrade() {
+                            ui.set_skin_location_detail("Custom folder saved · restart Orrune Studio to apply.".into());
+                            ui.set_footer_status(format!("Selected {} · restart the app to load this skin.", skin.root.display()).into());
+                        }
+                    }
+                    Err(error) => {
+                        if let Some(ui) = ui_weak.upgrade() {
+                            ui.set_footer_status(error.into());
+                        }
+                    }
+                }
+            }
+            #[cfg(not(windows))]
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_footer_status("Custom Rainmeter folder selection is available on Windows.".into());
+            }
+        });
+    }
+
+    {
+        let ui_weak = ui.as_weak();
+        ui.on_reset_skin_folder(move || {
+            match config::SkinConfig::clear_custom_root() {
+                Ok(()) => {
+                    if let Some(ui) = ui_weak.upgrade() {
+                        ui.set_skin_location_detail("Automatic discovery restored · restart to apply.".into());
+                        ui.set_footer_status("Custom folder cleared. Restart Orrune Studio to use automatic discovery.".into());
+                    }
+                }
+                Err(error) => {
+                    if let Some(ui) = ui_weak.upgrade() {
+                        ui.set_footer_status(format!("Could not reset the custom folder: {error}").into());
+                    }
                 }
             }
         });

@@ -1,15 +1,26 @@
 # Rainmeter integration
 
-Orrune Studio is a companion application for the existing StretchedClock 2.2 Rainmeter installation. For the first prototype, do not replace or reinstall your skin from this folder. Keep your current `StretchedClock` folder and its fonts intact.
+Orrune Studio is a companion application for an existing StretchedClock Rainmeter installation. It does not replace the skin, install fonts, or take over rendering. Keep the original skin and its settings panel intact as a rollback path.
 
-The app reads and updates only these entries in `@Resources/Variables.inc`:
+## Skin folder contract
 
-- `ClockSize`
-- `GlassHex`
-- `GlassR`
-- `GlassG`
-- `GlassB`
+The selected folder must contain both:
 
-Before saving any value, it creates or refreshes `Variables.inc.orrune-backup` next to the original file. Live updates are sent using Rainmeter's documented `WM_COPYDATA` bang interface.
+- `Stretched Clock.ini`
+- `@Resources/Variables.inc`
 
-The old Rainmeter settings skin remains available as a rollback path until the native Studio has passed Windows testing.
+The app can discover common Rainmeter locations automatically or use a user-selected folder. The selected path is stored by Orrune Studio under `%APPDATA%\OrruneStudio\skin-path.txt`; it is not written into the skin folder. The Browse action validates the folder before storing it. Auto Detect clears the custom path preference.
+
+## Existing variables used by the companion
+
+The app reads and updates the existing values listed below. It does not create a new visual effect unless the installed skin already consumes the corresponding variable and measure.
+
+- Clock size: `ClockSize`
+- Clock typography: `ClockFont`, `ClockSize`, `ClockFontWeight`, `ClockCharacterSpacing`
+- Date typography and colour: `DateFont`, `DateSize`, `DateFontWeight`, `DateCharacterSpacing`, `DateColorR`, `DateColorG`, `DateColorB`
+- Formatting: `TimeFormat`, `DateFormat`, `DateCase`, `ShowDate`
+- Optional LiquidGlass finish: `GlassHex`, `GlassR`, `GlassG`, `GlassB`, `GlassClarity`, `GlassGloss`, `GlassWarmth`, `LightAngle`, `SheenPower`
+
+Before a settings batch is written, Orrune makes `Variables.inc.orrune-backup` beside the original file. Live changes are sent through Rainmeter's `WM_COPYDATA` bang interface. Format changes refresh their corresponding measures; other changes refresh only the affected meter or material engine.
+
+Glass is optional and is not the product's only appearance direction. Solid colour, gradients, layout, shadows and broader material treatments must be tied to verified variables/measures in the installed skin before controls are exposed for them.

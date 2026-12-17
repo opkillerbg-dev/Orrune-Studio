@@ -10,12 +10,15 @@ Orrune is an all-rounder desktop clock, not a glass-only clock. Solid colour, ty
 
 ## Project status
 
-**Phase 03.1 — Live preview and typography corrections**
+**Phase 04 — Custom skin discovery and connection setup**
 
 The current native application has three active workspaces:
 
 ### Overview
 - Rainmeter connection status.
+- Native folder picker for custom StretchedClock installations.
+- Selected skin path validation before it is saved.
+- Persistent custom path under `%APPDATA%\OrruneStudio\skin-path.txt`, with an Auto Detect reset.
 - Live clock-size adjustment.
 - Quick glass-tint shortcut.
 - Shared live clock/date preview showing the currently selected typography and formatting.
@@ -53,7 +56,7 @@ The app currently checks these common locations:
 - The configured OneDrive Documents folder
 - %APPDATA%\Rainmeter\Skins\StretchedClock
 
-Custom Rainmeter skin paths will be supported with a folder picker in a later phase.
+Custom Rainmeter skin paths can be selected with Browse on Overview. Orrune validates that the selected folder contains `Stretched Clock.ini` and `@Resources/Variables.inc` before saving it. The selection is stored in `%APPDATA%\OrruneStudio\skin-path.txt`; use Auto Detect to clear it. Restart Orrune Studio after changing the folder so the skin configuration, font catalogue, and Rainmeter bridge are reloaded together.
 
 ## Rainmeter variables used
 
@@ -83,7 +86,9 @@ GitHub Actions builds OrruneStudio.exe on windows-latest and uploads it as the O
 
 ## Manual Windows test
 
-1. Start Rainmeter and confirm StretchedClock is loaded.
+1. On Overview, choose Browse and select the root of the existing StretchedClock folder. A folder without `Stretched Clock.ini` or `@Resources/Variables.inc` must be rejected.
+2. Close and reopen Orrune Studio; confirm the selected folder is used. Choose Auto Detect, reopen the app, and confirm common-folder discovery is restored.
+3. Start Rainmeter and confirm StretchedClock is loaded.
 2. Open OrruneStudio.exe.
 3. On Overview, confirm the time and date update and reflect the current selected clock/date fonts.
 4. Open Typography. Confirm it shows the same full clock/date preview.
@@ -125,3 +130,4 @@ The About / Credits button opens an About window containing Slint's official Abo
 - 0.2.0 — Appearance: HSV wheel, brightness, HEX/RGB and glass material controls.
 - 0.3.0 — Typography: font catalogue, separate clock/date controls and formatting.
 - 0.3.1 — Shared live clock preview, runtime bundled-font registration and truthful per-font weight choices.
+- 0.4.0 — Validated custom StretchedClock folder selection, persistent path preference and automatic-discovery reset.

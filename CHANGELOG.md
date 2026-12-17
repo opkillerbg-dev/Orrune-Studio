@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0 — Custom skin discovery and connection setup
+
+- Added a native Windows folder picker for custom StretchedClock installations.
+- Validate the selected folder before saving: both `Stretched Clock.ini` and `@Resources/Variables.inc` must exist.
+- Persist the selected folder in `%APPDATA%\OrruneStudio\skin-path.txt` without modifying the Rainmeter skin.
+- Prefer the saved custom folder at startup, then fall back to common Rainmeter locations if it is unavailable.
+- Added an Auto Detect action to clear the saved folder preference.
+- Added explicit restart messaging so the configuration, font catalogue, and Rainmeter bridge reload as one consistent set.
+- Added tests for valid and invalid skin-root selection.
+
+
 ## 0.3.1 — Shared live preview and font-weight corrections
 
 - Replaced the static Overview clock sample with a shared clock-face preview driven by current local time/date and selected typography settings.
