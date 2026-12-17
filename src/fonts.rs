@@ -121,7 +121,7 @@ fn normalize_weight(weight: i32) -> i32 {
     const STANDARD: [i32; 11] = [100, 200, 300, 350, 400, 500, 600, 700, 800, 900, 950];
     *STANDARD
         .iter()
-        .min_by_key(|candidate| (candidate - weight).abs())
+        .min_by_key(|candidate| (**candidate - weight).abs())
         .unwrap_or(&400)
 }
 
