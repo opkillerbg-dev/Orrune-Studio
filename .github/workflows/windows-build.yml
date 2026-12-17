@@ -45,7 +45,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/orrune-studio.exe dist/OrruneStudio.exe
           @'
-          Orrune Studio - Phase 06 (v0.6.0)
+          Orrune Studio - Phase 07 (v0.7.0)
 
           Requirements:
           - Windows 10/11 x64
@@ -54,14 +54,14 @@ jobs:
 
           New installation (skin package supplied separately):
           1. Extract the separately supplied Orrune.zip into the Rainmeter Skins folder.
-          2. In Rainmeter Manage, load Orrune/Orrune.ini.
+          2. In Rainmeter Manage, load Orrune/Clock.ini.
 
           Existing installation:
           - StretchedClock/Stretched Clock.ini remains supported.
 
           Start OrruneStudio.exe with Rainmeter running. On Overview, use Auto Detect
-          to prefer Orrune, or Browse to select the root folder containing Orrune.ini
-          (legacy folders containing Stretched Clock.ini are also accepted) and
+          to prefer Orrune, or Browse to select the root folder containing Clock.ini
+          (previous Orrune.ini and legacy Stretched Clock.ini folders are also accepted) and
           @Resources/Variables.inc.
 
           Restart Orrune Studio after selecting a custom folder. Use Auto Detect to clear
@@ -69,6 +69,7 @@ jobs:
           has been tested and accepted.
 
           Layout controls: horizontal alignment, vertical placement, X/Y position and date gap.
+          Effects controls: shadow opacity/softness/direction and optional minute light sweep.
           The updated Orrune skin package must be installed for these controls to affect Rainmeter.
           '@ | Set-Content dist/README-FIRST.txt
 

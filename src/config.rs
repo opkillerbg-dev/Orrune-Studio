@@ -40,6 +40,13 @@ pub struct InitialSettings {
     pub layout_y: i32,
     pub layout_alignment: String,
     pub date_gap: i32,
+    pub shadow_enabled: bool,
+    pub shadow_opacity: u8,
+    pub shadow_blur: u8,
+    pub shadow_distance: u8,
+    pub shadow_angle: u16,
+    pub sweep_enabled: bool,
+    pub sweep_duration: f32,
 }
 
 impl SkinConfig {
@@ -61,12 +68,14 @@ impl SkinConfig {
         let root = root.as_ref().canonicalize()
             .map_err(|error| format!("Could not access the selected folder: {error}"))?;
 
-        let main_ini_file = if root.join("Orrune.ini").is_file() {
+        let main_ini_file = if root.join("Clock.ini").is_file() {
+            "Clock.ini"
+        } else if root.join("Orrune.ini").is_file() {
             "Orrune.ini"
         } else if root.join("Stretched Clock.ini").is_file() {
             "Stretched Clock.ini"
         } else {
-            return Err("The selected folder must contain Orrune.ini (or the legacy Stretched Clock.ini) and @Resources/Variables.inc.".to_string());
+            return Err("The selected folder must contain Clock.ini (or a transitional Orrune.ini / legacy Stretched Clock.ini) and @Resources/Variables.inc.".to_string());
         };
 
         let variables_file = root.join("@Resources").join("Variables.inc");
@@ -158,6 +167,13 @@ impl SkinConfig {
                 _ => "Center".to_string(),
             },
             date_gap: parse_integer(values.get("DateGap"), 26).clamp(18, 56),
+            shadow_enabled: values.get("ShadowEnabled").and_then(|value| value.parse::<u8>().ok()).unwrap_or(1) != 0,
+            shadow_opacity: parse_percent(values.get("ShadowOpacity"), 100),
+            shadow_blur: parse_integer(values.get("ShadowBlur"), 20).clamp(0, 40) as u8,
+            shadow_distance: parse_integer(values.get("ShadowDistance"), 10).clamp(0, 40) as u8,
+            shadow_angle: parse_integer(values.get("ShadowAngle"), 79).clamp(0, 360) as u16,
+            sweep_enabled: values.get("SweepEnabled").and_then(|value| value.parse::<u8>().ok()).unwrap_or(1) != 0,
+            sweep_duration: parse_float(values.get("SweepDuration"), 1.5).clamp(0.5, 4.0),
         }
     }
 
@@ -385,20 +401,47 @@ mod tests {
     }
 
     #[test]
-    fn validates_selected_orrune_root() {
+    fn validates_selected_orrune_root_with_clock_ini() {
         use std::time::{SystemTime, UNIX_EPOCH};
         let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         let root = std::env::temp_dir().join(format!("orrune-skin-test-{}-{unique}", std::process::id()));
         fs::create_dir_all(root.join("@Resources")).unwrap();
-        fs::write(root.join("Orrune.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("Clock.ini"), "[Rainmeter]\n").unwrap();
         fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
 
         let skin = SkinConfig::from_root(&root).unwrap();
         assert!(skin.root.is_dir());
-        assert_eq!(skin.main_ini_file, "Orrune.ini");
+        assert_eq!(skin.main_ini_file, "Clock.ini");
         assert_eq!(skin.rainmeter_config, root.file_name().unwrap().to_string_lossy().into_owned());
         assert_eq!(skin.variables_file.file_name().and_then(|name| name.to_str()), Some("Variables.inc"));
         assert_eq!(skin.variables_file.parent().and_then(Path::file_name).and_then(|name| name.to_str()), Some("@Resources"));
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn prefers_clock_ini_when_previous_filename_is_also_present() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("orrune-clock-priority-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(root.join("@Resources")).unwrap();
+        fs::write(root.join("Orrune.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("Clock.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
+        let skin = SkinConfig::from_root(&root).unwrap();
+        assert_eq!(skin.main_ini_file, "Clock.ini");
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn accepts_previous_orrune_ini_during_filename_migration() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("orrune-old-name-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(root.join("@Resources")).unwrap();
+        fs::write(root.join("Orrune.ini"), "[Rainmeter]\n").unwrap();
+        fs::write(root.join("@Resources").join("Variables.inc"), "[Variables]\n").unwrap();
+        let skin = SkinConfig::from_root(&root).unwrap();
+        assert_eq!(skin.main_ini_file, "Orrune.ini");
         fs::remove_dir_all(root).unwrap();
     }
 
@@ -448,19 +491,36 @@ mod tests {
         assert_eq!(defaults.layout_y, 68);
         assert_eq!(defaults.layout_alignment, "Center");
         assert_eq!(defaults.date_gap, 26);
+        assert!(defaults.shadow_enabled);
+        assert_eq!(defaults.shadow_opacity, 100);
+        assert_eq!(defaults.shadow_blur, 20);
+        assert_eq!(defaults.shadow_distance, 10);
+        assert_eq!(defaults.shadow_angle, 79);
+        assert!(defaults.sweep_enabled);
+        assert_eq!(defaults.sweep_duration, 1.5);
 
         fs::write(
             &variables,
-            "[Variables]\nLayoutX=5000\nLayoutY=12\nLayoutAlignment=Right\nDateGap=99\n",
+            "[Variables]\nLayoutX=5000\nLayoutY=12\nLayoutAlignment=Right\nDateGap=99\nShadowEnabled=0\nShadowOpacity=140\nShadowBlur=60\nShadowDistance=-2\nShadowAngle=999\nSweepEnabled=0\nSweepDuration=9\n",
         ).unwrap();
         let clamped = skin.read_settings();
         assert_eq!(clamped.layout_x, 1028);
         assert_eq!(clamped.layout_y, 64);
         assert_eq!(clamped.layout_alignment, "Right");
         assert_eq!(clamped.date_gap, 56);
+        assert!(!clamped.shadow_enabled);
+        assert_eq!(clamped.shadow_opacity, 100);
+        assert_eq!(clamped.shadow_blur, 40);
+        assert_eq!(clamped.shadow_distance, 0);
+        assert_eq!(clamped.shadow_angle, 360);
+        assert!(!clamped.sweep_enabled);
+        assert_eq!(clamped.sweep_duration, 4.0);
 
-        fs::write(&variables, "[Variables]\nLayoutAlignment=Diagonal\n").unwrap();
-        assert_eq!(skin.read_settings().layout_alignment, "Center");
+        fs::write(&variables, "[Variables]\nLayoutAlignment=Diagonal\nShadowAngle=-1\nSweepDuration=0.1\n").unwrap();
+        let recovered = skin.read_settings();
+        assert_eq!(recovered.layout_alignment, "Center");
+        assert_eq!(recovered.shadow_angle, 0);
+        assert_eq!(recovered.sweep_duration, 0.5);
         fs::remove_dir_all(root).unwrap();
     }
 

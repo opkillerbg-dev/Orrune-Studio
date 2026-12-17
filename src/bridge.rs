@@ -79,6 +79,14 @@ impl RainmeterBridge {
                 _ => {}
             }
         }
+        let reload_glass_engine = values.iter().any(|(key, _)| {
+            key.starts_with("Shadow") || key.starts_with("Sweep")
+        });
+        if reload_glass_engine {
+            command.push_str(&format!(
+                "[!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"{config}\"]"
+            ));
+        }
         for meter in meters {
             if meter.is_empty() || !meter.chars().all(|ch| ch.is_ascii_alphanumeric()) {
                 return Err("A meter name contained unsupported characters.".to_string());

@@ -51,6 +51,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         layout_y: 68,
         layout_alignment: "Center".to_string(),
         date_gap: 26,
+        shadow_enabled: true,
+        shadow_opacity: 100,
+        shadow_blur: 20,
+        shadow_distance: 10,
+        shadow_angle: 79,
+        sweep_enabled: true,
+        sweep_duration: 1.5,
     });
 
     let hsv_state = Rc::new(RefCell::new(rgb_to_hsv(settings.glass_rgb)));
@@ -91,6 +98,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_layout_alignment(settings.layout_alignment.clone().into());
     ui.set_layout_vertical(layout_vertical_label(settings.layout_y).into());
     ui.set_date_gap(settings.date_gap as f32);
+    ui.set_shadow_enabled(settings.shadow_enabled);
+    ui.set_shadow_opacity(settings.shadow_opacity as f32);
+    ui.set_shadow_blur(settings.shadow_blur as f32);
+    ui.set_shadow_distance(settings.shadow_distance as f32);
+    ui.set_shadow_angle(settings.shadow_angle as f32);
+    ui.set_sweep_enabled(settings.sweep_enabled);
+    ui.set_sweep_duration(settings.sweep_duration);
     ui.set_clock_size(settings.clock_size);
     ui.set_preview_color(slint::Color::from_rgb_u8(settings.glass_rgb.0, settings.glass_rgb.1, settings.glass_rgb.2));
     ui.set_preview_clock_color(slint::Color::from_rgb_u8(255, 255, 255));
@@ -323,6 +337,121 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ui.set_layout_vertical("Top".into());
                 ui.set_date_gap(26.0);
             }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_shadow_enabled_toggled(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let enabled = !ui.get_shadow_enabled();
+            ui.set_shadow_enabled(enabled);
+            let updates = shadow_setting_updates(
+                enabled,
+                ui.get_shadow_opacity(),
+                ui.get_shadow_blur(),
+                ui.get_shadow_distance(),
+                ui.get_shadow_angle(),
+            );
+            commit_setting_group(
+                &bridge,
+                &skin,
+                updates,
+                &["MeterClock", "MeterDate"],
+                &ui_weak,
+                if enabled { "Clock shadows enabled." } else { "Clock shadows disabled." },
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_shadow_preview(move |opacity, blur, distance, angle| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let updates = shadow_setting_updates(ui.get_shadow_enabled(), opacity, blur, distance, angle);
+            preview_setting_group(
+                &bridge,
+                updates,
+                &["MeterClock", "MeterDate"],
+                &ui_weak,
+                "Previewing shadow depth and direction.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_shadow_commit(move |opacity, blur, distance, angle| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let updates = shadow_setting_updates(ui.get_shadow_enabled(), opacity, blur, distance, angle);
+            commit_setting_group(
+                &bridge,
+                &skin,
+                updates,
+                &["MeterClock", "MeterDate"],
+                &ui_weak,
+                "Shadow settings retained by Rainmeter.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_sweep_enabled_toggled(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let enabled = !ui.get_sweep_enabled();
+            ui.set_sweep_enabled(enabled);
+            let updates = vec![
+                ("SweepEnabled".to_string(), if enabled { "1" } else { "0" }.to_string()),
+                ("SweepDuration".to_string(), format!("{:.2}", ui.get_sweep_duration())),
+            ];
+            commit_setting_group(
+                &bridge,
+                &skin,
+                updates,
+                &[],
+                &ui_weak,
+                if enabled { "Minute light sweep enabled." } else { "Minute light sweep disabled." },
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_sweep_duration_preview(move |value| {
+            let value = value.clamp(0.5, 4.0);
+            preview_setting_group(
+                &bridge,
+                vec![("SweepDuration".to_string(), format!("{value:.2}"))],
+                &[],
+                &ui_weak,
+                "Previewing light sweep duration.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_sweep_duration_commit(move |value| {
+            let value = value.clamp(0.5, 4.0);
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("SweepDuration".to_string(), format!("{value:.2}"))],
+                &[],
+                &ui_weak,
+                "Light sweep duration retained by Rainmeter.",
+            );
         });
     }
 
@@ -1044,6 +1173,22 @@ fn commit_setting_group(
             (Err(save_error), Err(preview_error)) => ui.set_footer_status(format!("Save failed: {save_error} · Rainmeter update failed: {preview_error}").into()),
         }
     }
+}
+
+fn shadow_setting_updates(
+    enabled: bool,
+    opacity: f32,
+    blur: f32,
+    distance: f32,
+    angle: f32,
+) -> Vec<(String, String)> {
+    vec![
+        ("ShadowEnabled".to_string(), if enabled { "1" } else { "0" }.to_string()),
+        ("ShadowOpacity".to_string(), (opacity.round().clamp(0.0, 100.0) as u8).to_string()),
+        ("ShadowBlur".to_string(), (blur.round().clamp(0.0, 40.0) as u8).to_string()),
+        ("ShadowDistance".to_string(), (distance.round().clamp(0.0, 40.0) as u8).to_string()),
+        ("ShadowAngle".to_string(), (angle.round().clamp(0.0, 360.0) as u16).to_string()),
+    ]
 }
 
 fn layout_vertical_label(y: i32) -> &'static str {

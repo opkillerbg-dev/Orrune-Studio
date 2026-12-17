@@ -174,6 +174,13 @@ export component MainWindow inherits Window {
     in-out property <string> layout-alignment: "Center";
     in-out property <string> layout-vertical: "Top";
     in-out property <float> date-gap: 26;
+    in-out property <bool> shadow-enabled: true;
+    in-out property <float> shadow-opacity: 100;
+    in-out property <float> shadow-blur: 20;
+    in-out property <float> shadow-distance: 10;
+    in-out property <float> shadow-angle: 79;
+    in-out property <bool> sweep-enabled: true;
+    in-out property <float> sweep-duration: 1.5;
 
     callback page-selected(string);
     callback font-search-changed(string);
@@ -199,6 +206,12 @@ export component MainWindow inherits Window {
     callback date-gap-preview(float);
     callback date-gap-commit(float);
     callback layout-reset();
+    callback shadow-enabled-toggled();
+    callback shadow-preview(float, float, float, float);
+    callback shadow-commit(float, float, float, float);
+    callback sweep-enabled-toggled();
+    callback sweep-duration-preview(float);
+    callback sweep-duration-commit(float);
     callback size-preview(float);
     callback size-commit(float);
     callback apply-color(string);
@@ -235,7 +248,7 @@ export component MainWindow inherits Window {
             NavItem { x: 14px; y: 382px; width: 192px; label: "Presets"; page-id: "presets"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             Rectangle { x: 22px; y: parent.height - 76px; width: 176px; height: 1px; background: #25312b; }
             Text { x: 25px; y: parent.height - 56px; text: "ORRUNE STUDIO"; color: #86938b; font-size: 10px; letter-spacing: 1px; }
-            Text { x: 25px; y: parent.height - 37px; text: "Phase 05 · Orrune skin"; color: #5f6b64; font-size: 10px; }
+            Text { x: 25px; y: parent.height - 37px; text: "Phase 07 · Effects editor"; color: #5f6b64; font-size: 10px; }
         }
 
         if root.active-page == "overview": Rectangle {
@@ -297,7 +310,7 @@ export component MainWindow inherits Window {
                 Button { x: 665px; y: 43px; width: 100px; height: 36px; text: "Reconnect"; clicked => { root.reconnect(); } }
             }
             Rectangle { x: 36px; y: 599px; width: 785px; height: 1px; background: #25312b; }
-            Text { x: 36px; y: 620px; text: "ORRUNE STUDIO  ·  PHASE 05"; color: #718078; font-size: 9px; letter-spacing: 1.4px; }
+            Text { x: 36px; y: 620px; text: "ORRUNE STUDIO  ·  PHASE 07"; color: #718078; font-size: 9px; letter-spacing: 1.4px; }
             Text { x: 36px; y: 644px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
             Button { x: 698px; y: 623px; width: 123px; height: 33px; text: "About / Credits"; clicked => { root.about-slint(); } }
         }
@@ -614,7 +627,74 @@ export component MainWindow inherits Window {
             Text { x: 36px; y: 704px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
         }
 
-        if root.active-page != "overview" && root.active-page != "appearance" && root.active-page != "typography" && root.active-page != "layout": Rectangle {
+        if root.active-page == "effects": Rectangle {
+            x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
+            Text { x: 36px; y: 30px; text: "DEPTH & MOTION  /  SHADOWS AND LIGHT"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+            Text { x: 36px; y: 53px; text: "Effects"; color: #f0f4f0; font-size: 31px; font-weight: 600; }
+            Text { x: 36px; y: 97px; text: "Give the clock depth, then tune its ambient light movement."; color: #929e96; font-size: 13px; }
+
+            Rectangle {
+                x: 36px; y: 145px; width: 385px; height: 490px;
+                border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 20px; y: 17px; text: "SHADOW & DEPTH"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+                Text { x: 20px; y: 40px; text: "A shared shadow for the time and date."; color: #839188; font-size: 10px; }
+                Text { x: 20px; y: 79px; text: "SHADOW"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                OptionChip { x: 225px; y: 70px; width: 62px; label: "ON"; selected: root.shadow-enabled; clicked => { if (!root.shadow-enabled) { root.shadow-enabled-toggled(); } } }
+                OptionChip { x: 294px; y: 70px; width: 70px; label: "OFF"; selected: !root.shadow-enabled; clicked => { if (root.shadow-enabled) { root.shadow-enabled-toggled(); } } }
+
+                Text { x: 20px; y: 132px; text: "OPACITY"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 130px; width: 44px; text: round(root.shadow-opacity) + "%"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 20px; y: 151px; width: 344px; height: 25px; minimum: 0; maximum: 100; value <=> root.shadow-opacity; changed(value) => { root.shadow-preview(value, root.shadow-blur, root.shadow-distance, root.shadow-angle); } released(value) => { root.shadow-commit(value, root.shadow-blur, root.shadow-distance, root.shadow-angle); } }
+
+                Text { x: 20px; y: 204px; text: "SOFTNESS / BLUR"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 202px; width: 44px; text: round(root.shadow-blur) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 20px; y: 223px; width: 344px; height: 25px; minimum: 0; maximum: 40; value <=> root.shadow-blur; changed(value) => { root.shadow-preview(root.shadow-opacity, value, root.shadow-distance, root.shadow-angle); } released(value) => { root.shadow-commit(root.shadow-opacity, value, root.shadow-distance, root.shadow-angle); } }
+
+                Text { x: 20px; y: 276px; text: "DISTANCE"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 274px; width: 44px; text: round(root.shadow-distance) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 20px; y: 295px; width: 344px; height: 25px; minimum: 0; maximum: 40; value <=> root.shadow-distance; changed(value) => { root.shadow-preview(root.shadow-opacity, root.shadow-blur, value, root.shadow-angle); } released(value) => { root.shadow-commit(root.shadow-opacity, root.shadow-blur, value, root.shadow-angle); } }
+
+                Text { x: 20px; y: 348px; text: "LIGHT DIRECTION"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 346px; width: 44px; text: round(root.shadow-angle) + "°"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 20px; y: 367px; width: 344px; height: 25px; minimum: 0; maximum: 360; value <=> root.shadow-angle; changed(value) => { root.shadow-preview(root.shadow-opacity, root.shadow-blur, root.shadow-distance, value); } released(value) => { root.shadow-commit(root.shadow-opacity, root.shadow-blur, root.shadow-distance, value); } }
+
+                Rectangle { x: 20px; y: 418px; width: 344px; height: 1px; background: #29372f; }
+                Text { x: 20px; y: 438px; width: 344px; text: "Opacity controls strength. Softness spreads the edge; distance and direction move the shadow away from the clock face."; color: #829087; font-size: 10px; wrap: word-wrap; }
+            }
+
+            Rectangle {
+                x: 439px; y: 145px; width: 382px; height: 230px;
+                border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 20px; y: 17px; text: "MINUTE LIGHT SWEEP"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+                Text { x: 20px; y: 40px; text: "A soft highlight travels across the clock."; color: #839188; font-size: 10px; }
+                Text { x: 20px; y: 84px; text: "AUTOMATIC SWEEP"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                OptionChip { x: 222px; y: 74px; width: 62px; label: "ON"; selected: root.sweep-enabled; clicked => { if (!root.sweep-enabled) { root.sweep-enabled-toggled(); } } }
+                OptionChip { x: 291px; y: 74px; width: 70px; label: "OFF"; selected: !root.sweep-enabled; clicked => { if (root.sweep-enabled) { root.sweep-enabled-toggled(); } } }
+                Text { x: 20px; y: 133px; text: "SWEEP DURATION"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 310px; y: 131px; width: 51px; text: round(root.sweep-duration * 10) / 10 + " s"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 20px; y: 151px; width: 341px; height: 26px; minimum: 0.5; maximum: 4; value <=> root.sweep-duration; changed(value) => { root.sweep-duration-preview(value); } released(value) => { root.sweep-duration-commit(value); } }
+                Text { x: 20px; y: 191px; text: "Runs on the minute change and when you trigger the skin interaction."; color: #829087; font-size: 9px; wrap: word-wrap; }
+            }
+
+            Rectangle {
+                x: 439px; y: 395px; width: 382px; height: 240px;
+                border-radius: 18px; background: #111915; border-width: 1px; border-color: #29372f;
+                Text { x: 20px; y: 18px; text: "EFFECTS AT A GLANCE"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+                Rectangle { x: 20px; y: 58px; width: 40px; height: 40px; border-radius: 12px; background: #1b2b22; border-width: 1px; border-color: #354b3c; }
+                Rectangle { x: 28px; y: 70px; width: 24px; height: 12px; border-radius: 5px; background: #4d6d58; }
+                Text { x: 76px; y: 59px; text: "DEPTH"; color: #dce7df; font-size: 11px; font-weight: 700; }
+                Text { x: 76px; y: 79px; width: 280px; text: "Shadow settings affect the clock and date together."; color: #839188; font-size: 10px; wrap: word-wrap; }
+                Rectangle { x: 20px; y: 119px; width: 340px; height: 1px; background: #29372f; }
+                Rectangle { x: 20px; y: 146px; width: 40px; height: 40px; border-radius: 12px; background: #1b2b22; border-width: 1px; border-color: #354b3c; }
+                Ellipse { x: 29px; y: 155px; width: 22px; height: 22px; background: #8ccca5; }
+                Text { x: 76px; y: 146px; text: "MOTION"; color: #dce7df; font-size: 11px; font-weight: 700; }
+                Text { x: 76px; y: 166px; width: 280px; text: "The specular sweep can be disabled or slowed down."; color: #839188; font-size: 10px; wrap: word-wrap; }
+                Text { x: 20px; y: 210px; width: 340px; text: "All effects save to Variables.inc and are rendered by LiquidGlass.lua."; color: #718078; font-size: 9px; wrap: word-wrap; }
+            }
+            Text { x: 36px; y: 704px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+        }
+
+        if root.active-page != "overview" && root.active-page != "appearance" && root.active-page != "typography" && root.active-page != "layout" && root.active-page != "effects": Rectangle {
             x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
             Text { x: 36px; y: 30px; text: "ORRUNE STUDIO  /  WORKSPACE"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
             Text { x: 36px; y: 53px; text: root.active-page; color: #f0f4f0; font-size: 31px; font-weight: 600; }
@@ -624,7 +704,7 @@ export component MainWindow inherits Window {
                 Text { x: 28px; y: 30px; text: "THIS WORKSPACE IS NEXT IN THE BUILD"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
                 Text {
                     x: 28px; y: 68px; width: 700px;
-                    text: "This workspace is in the next development phase. The active clock, Appearance editor and Typography controls continue to work independently.";
+                    text: "This workspace is in the next development phase. Overview, Appearance, Typography, Layout, and Effects are active; Presets is the next workspace.";
                     color: #9aa79f; font-size: 13px; wrap: word-wrap;
                 }
             }
@@ -643,6 +723,6 @@ export component AboutDialog inherits Window {
         Text { x: 28px; y: 58px; text: "A lightweight control studio for your Rainmeter clock."; color: #a4b1a8; font-size: 12px; }
         Text { x: 28px; y: 105px; text: "Made with Slint"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
         AboutSlint { x: 28px; y: 130px; width: 180px; height: 54px; }
-        Text { x: 28px; y: 218px; text: "Phase 03 · Typography"; color: #718078; font-size: 10px; }
+        Text { x: 28px; y: 218px; text: "Phase 07 · Effects"; color: #718078; font-size: 10px; }
     }
 }

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.7.0 — Effects editor and Clock.ini entry point
+
+- Added a dedicated Effects workspace for shadow enablement, opacity, softness, distance, and direction.
+- Added an optional minute light sweep with an adjustable duration.
+- Extended LiquidGlass.lua to consume ShadowEnabled, ShadowOpacity, ShadowBlur, ShadowDistance, ShadowAngle, SweepEnabled, and SweepDuration.
+- Connected Effects preview and committed writes to the existing Variables.inc backup workflow and explicit Lua variable reload.
+- Renamed the primary Rainmeter entry point from Orrune.ini to Clock.ini; Studio now prefers Clock.ini while accepting the previous Orrune.ini and legacy Stretched Clock.ini names.
+- Updated first-time installation instructions to load Orrune/Clock.ini.
+
 ## 0.6.0 — Layout editor and Rainmeter placement bindings
 
 - Added a dedicated Layout workspace with horizontal alignment and vertical placement presets.
