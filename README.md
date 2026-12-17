@@ -6,11 +6,11 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 10 — Resizable Studio, solid clock mode, and clock spacing**
+**Phase 11 — Simpler Studio interface**
 
-The Studio window is resizable from its edges, with a protected 1040 × 720 minimum and page backgrounds that expand with it. The application recognizes Orrune skins using the new `Clock.ini` entry point. Existing installations using the previous `Orrune.ini` or legacy `Stretched Clock.ini` names remain supported automatically. The current workspaces include Overview, Appearance, Typography, Layout, Effects, and Presets.
+The Studio now uses a simpler settings layout with fewer boxed panels, clearer everyday labels, and one main clock preview. Controls are grouped into open sections instead of dozens of separate cards. The window remains resizable from its edges, with a protected 1040 × 720 minimum. The application recognizes Orrune skins using the new `Clock.ini` entry point and continues to support previous `Orrune.ini` and legacy `Stretched Clock.ini` installations. The workspaces are Home, Appearance, Text, Position, Effects, and Styles.
 
-### Overview
+### Home
 - Rainmeter connection status.
 - Folder picker and validation for a custom Rainmeter skin path.
 - Saved custom path under %APPDATA%\OrruneStudio\skin-path.txt, with Auto Detect reset.
@@ -23,8 +23,8 @@ The Studio window is resizable from its edges, with a protected 1040 × 720 mini
 - Optional glass finish toggle with a solid, high-contrast mode.
 - Existing LiquidGlass renderer controls: clarity, gloss, warmth, light angle, and sheen power.
 
-### Typography
-- Separate Clock and Date editing targets.
+### Text
+- Separate Time and Date editing targets.
 - Searchable font catalogue using Windows-installed families and fonts bundled with the skin.
 - Independent clock/date font, weight, and size controls.
 - Expanded clock digit spacing, including negative tracking to tighten and positive tracking to widen the clock.
@@ -33,7 +33,7 @@ The Studio window is resizable from its edges, with a protected 1040 × 720 mini
 - Independent date-colour editor with HEX and numeric RGB input.
 - Date colour is saved separately from the glass tint and changes only the Rainmeter date meter.
 
-### Layout
+### Position
 - Left, center, and right clock alignment, with matching date alignment.
 - Top, middle, and bottom placement presets.
 - Fine horizontal and vertical position controls on the 1100 × 500 Rainmeter canvas.
@@ -46,10 +46,10 @@ The Studio window is resizable from its edges, with a protected 1040 × 720 mini
 - Optional minute light sweep with adjustable animation duration.
 - Live Rainmeter updates and persistent settings through the LiquidGlass.lua engine.
 
-### Presets
+### Styles
 - Four material presets: Crystal, Frosted, Solar, and Pure.
-- Preset cards show their tint, diffusion, gloss, and warmth values.
-- The active material is detected from the saved skin settings and highlighted.
+- A compact style list shows each finish and its colour, blur, shine, and warmth values.
+- The active material is detected from the saved skin settings and highlighted in the list.
 - Applying a preset updates the live clock, persists the values, and triggers the existing light sweep when enabled.
 - Presets change only GlassHex/RGB, GlassClarity, GlassGloss, and GlassWarmth. Typography, layout, shadows, and sweep configuration are preserved.
 
@@ -67,7 +67,7 @@ The renamed Rainmeter skin uses this structure:
 
 Extract the supplied Orrune.zip into your Rainmeter Skins folder, then load Orrune/Clock.ini through Rainmeter Manage. Start Rainmeter before opening Orrune Studio.
 
-On Overview, choose Auto Detect to find the new Orrune skin automatically, or use Browse to select its root folder. The selected folder must contain Clock.ini and @Resources/Variables.inc. Existing folders with the previous Orrune.ini or legacy Stretched Clock.ini remain accepted. Restart Orrune Studio after changing the selected folder so its configuration, font catalogue, and Rainmeter bridge are reloaded together.
+On Home, choose Auto Detect to find the new Orrune skin automatically, or use Browse to select its root folder. The selected folder must contain Clock.ini and @Resources/Variables.inc. Existing folders with the previous Orrune.ini or legacy Stretched Clock.ini remain accepted. Restart Orrune Studio after changing the selected folder so its configuration, font catalogue, and Rainmeter bridge are reloaded together.
 
 ## Existing StretchedClock installations
 
@@ -113,12 +113,12 @@ GitHub Actions builds OrruneStudio.exe on windows-latest and uploads it as the O
 
 1. Install the Orrune skin and load Orrune/Clock.ini in Rainmeter.
 2. Start Rainmeter, then open OrruneStudio.exe.
-3. On Overview, confirm Orrune is discovered. Use Browse to select the Orrune root and restart the app; use Auto Detect to restore automatic discovery.
-4. Confirm clock size, font families and weights, date size and format/case, clock/date letter spacing, date visibility, and glass controls update the actual skin. Test all four window resize edges and verify the 1040 × 720 minimum. In Appearance, toggle between Glass On and Solid Mode and verify the saved mode survives restart. In Typography, test negative and positive digit spacing.
-5. In Typography, apply a date HEX colour and an RGB colour. Confirm the date changes while the clock and glass tint stay unchanged. Verify the date colour is restored after restarting Studio and reloading Rainmeter.
-6. In Layout, test Left/Center/Right, Top/Middle/Bottom, both fine-position sliders, and the date-gap slider. Confirm both clock and date move as expected.
+3. On Home, confirm Orrune is discovered. Use Browse to select the Orrune root and restart the app; use Auto Detect to restore automatic discovery.
+4. Confirm clock size, font families and weights, date size and format/case, time/date spacing, date visibility, and glass controls update the actual skin. Test all four window resize edges and verify the 1040 × 720 minimum. In Appearance, toggle between Glass on and Solid mode and verify the saved mode survives restart. In Text, test negative and positive time spacing.
+5. In Text, apply a date HEX colour and an RGB colour. Confirm the date changes while the clock and glass tint stay unchanged. Verify the date colour is restored after restarting Studio and reloading Rainmeter.
+6. In Position, test Left/Center/Right, Top/Middle/Bottom, both fine-position sliders, and the date-gap slider. Confirm both clock and date move as expected.
 7. In Effects, test shadows on/off, opacity, blur, distance, direction, minute sweep on/off, and sweep duration. Confirm changes apply to the live skin.
-8. In Presets, apply Crystal, Frosted, Solar, and Pure one by one. Confirm the active card updates, the live tint/material changes, and the seven material variables are persisted.
+8. In Styles, apply Crystal, Frosted, Solar, and Pure one by one. Confirm the active row updates, the live tint/material changes, and the seven material variables are persisted.
 9. Change one Appearance colour or glass slider and confirm the preset indicator returns to Custom. Confirm typography, layout, shadow and sweep values are not overwritten by a material preset.
 10. Close Studio, reload Rainmeter, and confirm all committed typography, date colour, layout, appearance, effects, and material settings remain.
 11. Confirm Variables.inc.orrune-backup exists beside Variables.inc.

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.11.0 — Simpler Studio interface
+
+- Reworked workspace names and navigation around familiar terms: Home, Text, Position, and Styles.
+- Removed repeated boxed cards across Appearance, Text, Position and Effects; settings now sit in open, clearly separated groups.
+- Kept the live clock preview as the main visual focus on Home and removed the duplicate Effects summary panel.
+- Replaced technical labels and helper text with plain language and improved the readability of small labels.
+- Rebuilt Crystal, Frosted, Solar and Pure as a compact selectable list without changing their values or actions.
+- Preserved existing controls, callback bindings, settings persistence and Rainmeter integration.
+
+
 ## 0.10.0 — Resizable Studio and solid clock mode
 
 - Made the Studio window resizable with a protected 1040 × 720 minimum and responsive page/card widths.
