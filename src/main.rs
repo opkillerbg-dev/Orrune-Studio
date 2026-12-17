@@ -30,6 +30,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let settings = initial.unwrap_or(config::InitialSettings {
         clock_size: 195.0,
         glass_rgb: (185, 232, 255),
+        glass_enabled: true,
         date_rgb: (255, 249, 239),
         glass_clarity: 38,
         glass_gloss: 82,
@@ -105,6 +106,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_shadow_angle(settings.shadow_angle as f32);
     ui.set_sweep_enabled(settings.sweep_enabled);
     ui.set_sweep_duration(settings.sweep_duration);
+    ui.set_glass_enabled(settings.glass_enabled);
     ui.set_clock_size(settings.clock_size);
     ui.set_preview_color(slint::Color::from_rgb_u8(settings.glass_rgb.0, settings.glass_rgb.1, settings.glass_rgb.2));
     ui.set_preview_clock_color(slint::Color::from_rgb_u8(255, 255, 255));
@@ -336,6 +338,31 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ui.set_layout_vertical("Top".into());
                 ui.set_date_gap(26.0);
             }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_glass_enabled_toggled(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let enabled = !ui.get_glass_enabled();
+            ui.set_glass_enabled(enabled);
+            let update = ("GlassEnabled".to_string(), u8::from(enabled).to_string());
+            let message = if enabled {
+                "Glass finish enabled."
+            } else {
+                "Solid high-contrast clock enabled."
+            };
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![update],
+                &["MeterClock", "MeterDate"],
+                &ui_weak,
+                message,
+            );
         });
     }
 
@@ -600,7 +627,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let bridge = bridge.clone();
         let ui_weak = ui.as_weak();
         ui.on_clock_tracking_preview(move |value| {
-            let value = value.clamp(0.0, 8.0);
+            let value = value.clamp(-8.0, 20.0);
             preview_setting_group(
                 &bridge,
                 vec![("ClockCharacterSpacing".to_string(), format!("{value:.1}"))],
@@ -616,7 +643,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         let skin = skin.clone();
         let ui_weak = ui.as_weak();
         ui.on_clock_tracking_commit(move |value| {
-            let value = value.clamp(0.0, 8.0);
+            let value = value.clamp(-8.0, 20.0);
             commit_setting_group(
                 &bridge,
                 &skin,

@@ -20,6 +20,7 @@ pub struct InitialSettings {
     pub clock_size: f32,
     pub glass_rgb: (u8, u8, u8),
     pub date_rgb: (u8, u8, u8),
+    pub glass_enabled: bool,
     pub glass_clarity: u8,
     pub glass_gloss: u8,
     pub glass_warmth: u8,
@@ -134,6 +135,7 @@ impl SkinConfig {
                 parse_channel(values.get("GlassG"), 232),
                 parse_channel(values.get("GlassB"), 255),
             ),
+            glass_enabled: parse_enabled(values.get("GlassEnabled"), true),
             date_rgb: (
                 parse_channel(values.get("DateColorR"), 255),
                 parse_channel(values.get("DateColorG"), 249),
@@ -153,7 +155,7 @@ impl SkinConfig {
             date_size: parse_float(values.get("DateSize"), 12.0).clamp(8.0, 42.0),
             clock_font_weight: parse_integer(values.get("ClockFontWeight"), 400).clamp(100, 900),
             date_font_weight: parse_integer(values.get("DateFontWeight"), 600).clamp(100, 900),
-            clock_character_spacing: parse_float(values.get("ClockCharacterSpacing"), 2.0).clamp(0.0, 8.0),
+            clock_character_spacing: parse_clock_spacing(values.get("ClockCharacterSpacing"), 2.0),
             date_character_spacing: parse_float(values.get("DateCharacterSpacing"), 2.4).clamp(0.0, 8.0),
             time_format: values.get("TimeFormat").cloned().unwrap_or_else(|| "%#I:%M".to_string()),
             date_format: values.get("DateFormat").cloned().unwrap_or_else(|| "%A, %B %#d".to_string()),
@@ -303,6 +305,17 @@ fn parse_integer(value: Option<&String>, fallback: i32) -> i32 {
     value.and_then(|v| v.parse::<i32>().ok()).unwrap_or(fallback)
 }
 
+fn parse_enabled(value: Option<&String>, fallback: bool) -> bool {
+    value
+        .and_then(|value| value.parse::<u8>().ok())
+        .map(|value| value != 0)
+        .unwrap_or(fallback)
+}
+
+fn parse_clock_spacing(value: Option<&String>, fallback: f32) -> f32 {
+    parse_float(value, fallback).clamp(-8.0, 20.0)
+}
+
 fn parse_percent(value: Option<&String>, fallback: u8) -> u8 {
     value.and_then(|v| v.parse::<u8>().ok()).unwrap_or(fallback).min(100)
 }
@@ -372,6 +385,28 @@ mod tests {
         let input = "[Other]\nClockSize=999\n[Variables]\nClockSize=205\nGlassR=10\n";
         let values = parse_variables(input);
         assert_eq!(values.get("ClockSize").map(String::as_str), Some("205"));
+    }
+
+    #[test]
+    fn glass_enabled_defaults_on_and_can_be_disabled() {
+        let defaults = parse_variables("[Variables]\nGlassR=185\n");
+        let disabled = parse_variables("[Variables]\nGlassEnabled=0\n");
+        let enabled = parse_variables("[Variables]\nGlassEnabled=1\n");
+        assert!(parse_enabled(defaults.get("GlassEnabled"), true));
+        assert!(!parse_enabled(disabled.get("GlassEnabled"), true));
+        assert!(parse_enabled(enabled.get("GlassEnabled"), true));
+    }
+
+    #[test]
+    fn clock_character_spacing_accepts_tight_and_wide_values() {
+        let tight = "-6.5".to_string();
+        let wide = "14.5".to_string();
+        let too_tight = "-12".to_string();
+        let too_wide = "28".to_string();
+        assert_eq!(parse_clock_spacing(Some(&tight), 2.0), -6.5);
+        assert_eq!(parse_clock_spacing(Some(&wide), 2.0), 14.5);
+        assert_eq!(parse_clock_spacing(Some(&too_tight), 2.0), -8.0);
+        assert_eq!(parse_clock_spacing(Some(&too_wide), 2.0), 20.0);
     }
 
     #[test]

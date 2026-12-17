@@ -6,9 +6,9 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 09 — Independent date-colour editing**
+**Phase 10 — Resizable Studio, solid clock mode, and clock spacing**
 
-The application recognizes Orrune skins using the new `Clock.ini` entry point. Existing installations using the previous `Orrune.ini` or legacy `Stretched Clock.ini` names remain supported automatically. The current workspaces include Overview, Appearance, Typography, Layout, Effects, and Presets.
+The Studio window is resizable from its edges, with a protected 1040 × 720 minimum and page backgrounds that expand with it. The application recognizes Orrune skins using the new `Clock.ini` entry point. Existing installations using the previous `Orrune.ini` or legacy `Stretched Clock.ini` names remain supported automatically. The current workspaces include Overview, Appearance, Typography, Layout, Effects, and Presets.
 
 ### Overview
 - Rainmeter connection status.
@@ -20,12 +20,14 @@ The application recognizes Orrune skins using the new `Clock.ini` entry point. E
 ### Appearance
 - HSV colour wheel and separate brightness slider.
 - HEX and numeric RGB entry.
+- Optional glass finish toggle with a solid, high-contrast mode.
 - Existing LiquidGlass renderer controls: clarity, gloss, warmth, light angle, and sheen power.
 
 ### Typography
 - Separate Clock and Date editing targets.
 - Searchable font catalogue using Windows-installed families and fonts bundled with the skin.
-- Independent clock/date font, weight, size, and tracking controls in the Studio UI.
+- Independent clock/date font, weight, and size controls.
+- Expanded clock digit spacing, including negative tracking to tighten and positive tracking to widen the clock.
 - Time/date formatting and date visibility controls.
 - A per-family weight selector based on actual font faces.
 - Independent date-colour editor with HEX and numeric RGB input.
@@ -112,7 +114,7 @@ GitHub Actions builds OrruneStudio.exe on windows-latest and uploads it as the O
 1. Install the Orrune skin and load Orrune/Clock.ini in Rainmeter.
 2. Start Rainmeter, then open OrruneStudio.exe.
 3. On Overview, confirm Orrune is discovered. Use Browse to select the Orrune root and restart the app; use Auto Detect to restore automatic discovery.
-4. Confirm clock size, font families and weights, date size and format/case, clock/date letter spacing, date visibility, and glass controls update the actual skin.
+4. Confirm clock size, font families and weights, date size and format/case, clock/date letter spacing, date visibility, and glass controls update the actual skin. Test all four window resize edges and verify the 1040 × 720 minimum. In Appearance, toggle between Glass On and Solid Mode and verify the saved mode survives restart. In Typography, test negative and positive digit spacing.
 5. In Typography, apply a date HEX colour and an RGB colour. Confirm the date changes while the clock and glass tint stay unchanged. Verify the date colour is restored after restarting Studio and reloading Rainmeter.
 6. In Layout, test Left/Center/Right, Top/Middle/Bottom, both fine-position sliders, and the date-gap slider. Confirm both clock and date move as expected.
 7. In Effects, test shadows on/off, opacity, blur, distance, direction, minute sweep on/off, and sweep duration. Confirm changes apply to the live skin.
@@ -128,7 +130,7 @@ Keep the existing Rainmeter backup and Settings panel intact throughout migratio
 
 - The Rainmeter bridge is Windows-only.
 - The native preview approximates Rainmeter typography and effects.
-- Full canvas resizing, independent date placement, and broader material/layout editing remain planned work.
+- Full Rainmeter canvas resizing, independent date placement, and broader material/layout editing remain planned work. The Studio application window itself is resizable.
 
 - Actual Windows/Rainmeter interaction and resource use must be tested on Windows.
 - The legacy Rainmeter Settings panel is still required as a fallback until the Studio replacement is accepted.

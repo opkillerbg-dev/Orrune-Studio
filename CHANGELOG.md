@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.10.0 — Resizable Studio and solid clock mode
+
+- Made the Studio window resizable with a protected 1040 × 720 minimum and responsive page/card widths.
+- Added a persisted Glass On / Solid Mode toggle; solid mode removes text gradients and uses fully opaque clock text while keeping shadows independently configurable.
+- Expanded clock digit spacing into a negative-to-positive range so the clock can be tightened or widened.
+- Corrected Rainmeter's CharacterSpacing minimum-advance-width argument so clock spacing values are applied reliably.
+- Added regression coverage for the default-on glass setting and explicit solid mode.
+
+
 ## 0.9.0 — Independent date-colour editor
 
 - Added HEX and numeric RGB date-colour inputs to Typography.
