@@ -3,6 +3,7 @@
 mod bridge;
 mod config;
 mod fonts;
+mod studio_settings;
 
 use std::{cell::RefCell, rc::Rc, time::Duration};
 
@@ -24,6 +25,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         skin.as_ref().map(|skin| skin.root.as_path()),
     );
     let ui = MainWindow::new()?;
+    let selected_studio_theme = studio_settings::load_theme();
+    apply_studio_theme(&ui, selected_studio_theme);
     let initial = skin.as_ref().map(config::SkinConfig::read_settings);
     let bridge = Rc::new(RefCell::new(bridge::RainmeterBridge::new(skin.clone())));
 
@@ -1111,6 +1114,24 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let _about_dialog = AboutDialog::new()?;
     let about_weak = _about_dialog.as_weak();
+    apply_studio_theme_to_about(&_about_dialog, selected_studio_theme);
+
+    {
+        let ui_weak = ui.as_weak();
+        let about_weak = about_weak.clone();
+        ui.on_studio_theme_selected(move |theme_id| {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let theme = studio_settings::StudioTheme::from_id(theme_id.as_str());
+            apply_studio_theme(&ui, theme);
+            if let Some(about) = about_weak.upgrade() {
+                apply_studio_theme_to_about(&about, theme);
+            }
+            match studio_settings::save_theme(theme) {
+                Ok(()) => ui.set_footer_status(format!("Studio theme saved: {}", theme.label()).into()),
+                Err(error) => ui.set_footer_status(format!("Theme changed for this session; {error}").into()),
+            }
+        });
+    }
     ui.on_about_slint(move || {
         if let Some(about) = about_weak.upgrade() {
             let _ = about.show();
@@ -1127,6 +1148,58 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     ui.run()?;
     Ok(())
+}
+
+fn apply_studio_theme_to_about(ui: &AboutDialog, theme: studio_settings::StudioTheme) {
+    let palette = ui.global::<StudioPalette>();
+    let (background, border, primary, secondary, muted, logo_bg, logo_fg) = match theme {
+        studio_settings::StudioTheme::Midnight => (
+            (1, 7, 54), (34, 57, 111), (252, 241, 208), (198, 205, 224),
+            (185, 196, 222), (252, 241, 208), (1, 7, 54),
+        ),
+        studio_settings::StudioTheme::Burgundy => (
+            (121, 13, 22), (174, 196, 212), (245, 239, 225), (229, 211, 175),
+            (174, 196, 212), (245, 239, 225), (121, 13, 22),
+        ),
+    };
+    let color = |rgb: (u8, u8, u8)| slint::Color::from_rgb_u8(rgb.0, rgb.1, rgb.2);
+    palette.set_app_background(color(background));
+    palette.set_sidebar_background(color(background));
+    palette.set_surface(color(background));
+    palette.set_border(color(border));
+    palette.set_accent(color(border));
+    palette.set_text_primary(color(primary));
+    palette.set_text_secondary(color(secondary));
+    palette.set_text_muted(color(muted));
+    palette.set_logo_background(color(logo_bg));
+    palette.set_logo_foreground(color(logo_fg));
+}
+
+fn apply_studio_theme(ui: &MainWindow, theme: studio_settings::StudioTheme) {
+    let palette = ui.global::<StudioPalette>();
+    let (background, sidebar, surface, border, accent, primary, secondary, muted, logo_bg, logo_fg) =
+        match theme {
+            studio_settings::StudioTheme::Midnight => (
+                (1, 7, 54), (13, 28, 66), (13, 28, 66), (34, 57, 111), (34, 57, 111),
+                (252, 241, 208), (198, 205, 224), (185, 196, 222), (252, 241, 208), (1, 7, 54),
+            ),
+            studio_settings::StudioTheme::Burgundy => (
+                (121, 13, 22), (92, 8, 16), (137, 22, 32), (174, 196, 212), (143, 27, 36),
+                (245, 239, 225), (229, 211, 175), (174, 196, 212), (245, 239, 225), (121, 13, 22),
+            ),
+        };
+    let color = |rgb: (u8, u8, u8)| slint::Color::from_rgb_u8(rgb.0, rgb.1, rgb.2);
+    palette.set_app_background(color(background));
+    palette.set_sidebar_background(color(sidebar));
+    palette.set_surface(color(surface));
+    palette.set_border(color(border));
+    palette.set_accent(color(accent));
+    palette.set_text_primary(color(primary));
+    palette.set_text_secondary(color(secondary));
+    palette.set_text_muted(color(muted));
+    palette.set_logo_background(color(logo_bg));
+    palette.set_logo_foreground(color(logo_fg));
+    ui.set_studio_theme(theme.id().into());
 }
 
 fn font_weight_for_family(

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.13.0 — Studio settings and selectable themes
+
+- Added a Settings workspace with Midnight Navy and Burgundy & Sand palettes.
+- Applied themes through one shared Slint palette so navigation, workspace surfaces, text, borders and selection states update together.
+- Saved the selected Studio theme separately under %APPDATA%/OrruneStudio/studio-settings.ini; no Rainmeter variables are changed.
+- Added a Credits section naming Arya Sheladiya as developer.
+- Added unit coverage for theme defaults, parsing, fallback behaviour and theme ID round-tripping.
+- Preserved existing Rainmeter clock settings, glass presets, user-selected clock colours and the Phase 12 dark widget style.
+
 ## 0.12.0 — Midnight navy theme
 
 - Replaced the Studio’s forest-green UI with the reference palette: `#010736`, `#0D1C42`, `#22396F`, and `#FCF1D0`.

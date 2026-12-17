@@ -6,9 +6,9 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 12 — Midnight navy and warm cream theme**
+**Phase 13 — Studio settings and selectable themes**
 
-The Studio combines the simpler Phase 11 settings layout with a new Midnight Navy palette: `#010736`, `#0D1C42`, `#22396F`, and Warm Cream `#FCF1D0`. Muted blue-cream text keeps secondary labels readable. Standard controls use Slint Fluent Dark so buttons, inputs, and sliders stay in a dark scheme regardless of the Windows appearance setting. The clock preview and selectable material swatches retain their own colours. Controls remain grouped into open sections instead of dozens of separate cards. The window remains resizable from its edges, with a protected 1040 × 720 minimum. The application recognizes Orrune skins using the new `Clock.ini` entry point and continues to support previous `Orrune.ini` and legacy `Stretched Clock.ini` installations. The workspaces are Home, Appearance, Text, Position, Effects, and Styles.
+The Studio now has a dedicated Settings workspace with two app-only themes: Midnight Navy (#010736, #0D1C42, #22396F, #FCF1D0) and Burgundy & Sand (#790D16, #E5D3AF, #F5EFE1, #AEC4D4). The chosen theme is stored separately in %APPDATA%/OrruneStudio/studio-settings.ini; it never writes to the Rainmeter skin. The Settings page credits Arya Sheladiya as developer. Standard controls remain in Slint Fluent Dark. Clock colours and glass-material swatches remain independent of the Studio theme.
 
 ### Home
 - Rainmeter connection status.
@@ -16,6 +16,11 @@ The Studio combines the simpler Phase 11 settings layout with a new Midnight Nav
 - Saved custom path under %APPDATA%\OrruneStudio\skin-path.txt, with Auto Detect reset.
 - Live clock-size adjustment and quick tint controls.
 - Shared live clock/date preview.
+
+### Settings
+- Switch between Midnight Navy and Burgundy & Sand for the Studio interface.
+- Persist the selected theme locally, separately from Rainmeter skin settings.
+- Developer credit: Arya Sheladiya.
 
 ### Appearance
 - HSV colour wheel and separate brightness slider.
