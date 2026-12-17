@@ -14,6 +14,13 @@ impl RainmeterBridge {
         platform::rainmeter_window().is_some()
     }
 
+    /// Returns true only when Rainmeter has loaded this exact skin config.
+    pub fn skin_active(&self) -> bool {
+        self.skin
+            .as_ref()
+            .is_some_and(|skin| platform::skin_active(&skin.rainmeter_config))
+    }
+
     pub fn connect_or_load(&self) -> Result<(), String> {
         let skin = self.skin.as_ref().ok_or_else(|| {
             "Orrune skin folder was not found. Install Orrune in your Rainmeter Skins folder, then choose Reconnect.".to_string()
@@ -159,6 +166,25 @@ mod platform {
         if hwnd.is_null() { None } else { Some(hwnd) }
     }
 
+    /// Rainmeter query 5101 returns the active skin's HWND, or null when the config is not loaded.
+    pub fn skin_active(config_name: &str) -> bool {
+        let class_name: Vec<u16> = "RainmeterTrayClass".encode_utf16().chain(Some(0)).collect();
+        let hwnd = unsafe { FindWindowW(class_name.as_ptr(), std::ptr::null()) };
+        if hwnd.is_null() {
+            return false;
+        }
+        let mut config: Vec<u16> = config_name.encode_utf16().chain(Some(0)).collect();
+        let data = CopyDataStruct {
+            dw_data: 5101,
+            cb_data: (config.len() * size_of::<u16>()) as u32,
+            lp_data: config.as_mut_ptr().cast::<c_void>(),
+        };
+        let active_window = unsafe {
+            SendMessageW(hwnd, WM_COPYDATA, 0, (&data as *const CopyDataStruct) as isize)
+        };
+        active_window != 0
+    }
+
     #[repr(C)]
     struct CopyDataStruct {
         dw_data: usize,
@@ -186,7 +212,20 @@ mod platform {
 #[cfg(not(windows))]
 mod platform {
     pub fn rainmeter_window() -> Option<*mut std::ffi::c_void> { None }
+    pub fn skin_active(_config_name: &str) -> bool { false }
     pub fn send_bang(_command: &str) -> Result<(), String> {
         Err("The Rainmeter bridge is available on Windows only.".to_string())
+    }
+}
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn reports_skin_inactive_when_no_skin_is_configured() {
+        let bridge = RainmeterBridge::new(None);
+        assert!(!bridge.skin_active());
     }
 }

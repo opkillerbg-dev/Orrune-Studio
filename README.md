@@ -6,11 +6,12 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 13 — Studio settings and selectable themes**
+**Phase 14 — Connection-state and error-reporting reliability**
 
-The Studio now has a dedicated Settings workspace with two app-only themes: Midnight Navy (#010736, #0D1C42, #22396F, #FCF1D0) and Burgundy & Sand (#790D16, #E5D3AF, #F5EFE1, #AEC4D4). The chosen theme is stored separately in %APPDATA%/OrruneStudio/studio-settings.ini; it never writes to the Rainmeter skin. The Settings page credits Arya Sheladiya as developer. Standard controls remain in Slint Fluent Dark. Clock colours and glass-material swatches remain independent of the Studio theme.
+The Home connection indicator now checks whether Rainmeter has actually loaded the selected Orrune config, rather than treating any running Rainmeter window plus an existing folder as a connection. It updates while Studio is open and waits for activation to be confirmed after Reconnect. Clock-size saves now report live bridge failures instead of silently discarding them. The Studio theme page and local theme preference remain unchanged.
 
 ### Home
+- Uses Rainmeter query 5101 to distinguish a loaded Orrune config from Rainmeter merely running; the status updates while Studio is open.
 - Rainmeter connection status.
 - Folder picker and validation for a custom Rainmeter skin path.
 - Saved custom path under %APPDATA%\OrruneStudio\skin-path.txt, with Auto Detect reset.

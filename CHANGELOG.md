@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.14.0 — Connection-state and error-reporting reliability
+
+- Added Rainmeter query 5101 to verify that the selected Orrune config is actually loaded before Studio reports an active connection.
+- Reconnect now waits for the active-skin check before showing the connected state; the status indicator tracks later load/unload changes while Studio is open.
+- Clock-size commits now surface live Rainmeter update errors instead of discarding the result and reporting unconditional success.
+- Added bridge coverage for the no-skin-configured inactive state.
+- Preserved both Studio themes, local theme persistence, developer credits and existing clock-setting behaviour.
+
 ## 0.13.0 — Studio settings and selectable themes
 
 - Added a Settings workspace with Midnight Navy and Burgundy & Sand palettes.

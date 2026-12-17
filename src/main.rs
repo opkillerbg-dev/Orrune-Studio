@@ -5,7 +5,7 @@ mod config;
 mod fonts;
 mod studio_settings;
 
-use std::{cell::RefCell, rc::Rc, time::Duration};
+use std::{cell::{Cell, RefCell}, rc::Rc, time::Duration};
 
 use chrono::Local;
 use slint::{ComponentHandle, Image, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, Timer, TimerMode, VecModel};
@@ -126,20 +126,26 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let rainmeter_running = bridge.borrow().detected();
     let skin_found = skin.is_some();
+    let skin_active = rainmeter_running && skin_found && bridge.borrow().skin_active();
+    let connection_state = Rc::new(Cell::new((rainmeter_running, skin_active)));
     ui.set_skin_location_detail(config::skin_location_status().into());
-    ui.set_is_connected(rainmeter_running && skin_found);
-    if rainmeter_running && skin_found {
-        ui.set_connection_status("Rainmeter detected".into());
-        ui.set_connection_detail("Orrune is connected. Changes preview live and are retained by Rainmeter.".into());
-        ui.set_footer_status("Connected · Existing clock settings loaded".into());
+    ui.set_is_connected(rainmeter_running && skin_found && skin_active);
+    if rainmeter_running && skin_found && skin_active {
+        ui.set_connection_status("Orrune clock active".into());
+        ui.set_connection_detail("Rainmeter has loaded Orrune. Changes can preview live and be retained.".into());
+        ui.set_footer_status("Connected · Orrune skin is loaded".into());
     } else if !rainmeter_running {
         ui.set_connection_status("Rainmeter not running".into());
         ui.set_connection_detail("Start Rainmeter first. Orrune Studio runs only while this window is open.".into());
         ui.set_footer_status("Waiting for Rainmeter".into());
-    } else {
+    } else if !skin_found {
         ui.set_connection_status("Clock skin not found".into());
         ui.set_connection_detail("Install the Orrune skin in your Rainmeter Skins folder, then choose Reconnect.".into());
         ui.set_footer_status("Rainmeter found · Orrune skin folder missing".into());
+    } else {
+        ui.set_connection_status("Orrune clock not loaded".into());
+        ui.set_connection_detail("Studio found your skin folder, but Rainmeter has not loaded it. Choose Reconnect to activate Orrune.".into());
+        ui.set_footer_status("Rainmeter ready · Orrune needs activation".into());
     }
 
     if let Err(error) = font_registration {
@@ -832,9 +838,12 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let Some(skin) = skin.as_ref() else { return };
             match skin.persist_value("ClockSize", &value.to_string()) {
                 Ok(()) => {
-                    let _ = bridge.borrow().preview_clock_size(value);
+                    let preview_result = bridge.borrow().preview_clock_size(value);
                     if let Some(ui) = ui_weak.upgrade() {
-                        ui.set_footer_status(format!("Clock size retained by Rainmeter · {value} px").into());
+                        match preview_result {
+                            Ok(()) => ui.set_footer_status(format!("Clock size retained by Rainmeter · {value} px").into()),
+                            Err(error) => ui.set_footer_status(format!("Clock size saved, but live update failed: {error}").into()),
+                        }
                     }
                 }
                 Err(error) => {
@@ -1096,10 +1105,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             if let Some(ui) = ui_weak.upgrade() {
                 match result {
                     Ok(()) => {
-                        ui.set_is_connected(true);
-                        ui.set_connection_status("Rainmeter detected".into());
-                        ui.set_connection_detail("Rainmeter received the command to activate Orrune.".into());
-                        ui.set_footer_status("Connected · Orrune activation requested".into());
+                        ui.set_is_connected(false);
+                        ui.set_connection_status("Orrune activation requested".into());
+                        ui.set_connection_detail("Rainmeter received the activation request. Studio will confirm when the clock is loaded.".into());
+                        ui.set_footer_status("Activation requested · waiting for Rainmeter".into());
                     }
                     Err(error) => {
                         ui.set_is_connected(false);
@@ -1140,9 +1149,30 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let timer = Timer::default();
     let ui_weak = ui.as_weak();
+    let bridge_for_status = bridge.clone();
+    let connection_state_for_timer = connection_state.clone();
     timer.start(TimerMode::Repeated, Duration::from_secs(1), move || {
         if let Some(ui) = ui_weak.upgrade() {
             refresh_clock_preview(&ui);
+            let rainmeter_running = bridge_for_status.borrow().detected();
+            let skin_active = rainmeter_running && bridge_for_status.borrow().skin_active();
+            let current_state = (rainmeter_running, skin_active);
+            if connection_state_for_timer.replace(current_state) != current_state {
+                ui.set_is_connected(skin_active);
+                if skin_active {
+                    ui.set_connection_status("Orrune clock active".into());
+                    ui.set_connection_detail("Rainmeter has loaded Orrune. Changes can preview live and be retained.".into());
+                    ui.set_footer_status("Connected · Orrune skin is loaded".into());
+                } else if !rainmeter_running {
+                    ui.set_connection_status("Rainmeter not running".into());
+                    ui.set_connection_detail("Start Rainmeter first. Orrune Studio runs only while this window is open.".into());
+                    ui.set_footer_status("Waiting for Rainmeter".into());
+                } else {
+                    ui.set_connection_status("Orrune clock not loaded".into());
+                    ui.set_connection_detail("Rainmeter is running, but Orrune is not loaded. Choose Reconnect to activate it.".into());
+                    ui.set_footer_status("Rainmeter ready · Orrune needs activation".into());
+                }
+            }
         }
     });
 
