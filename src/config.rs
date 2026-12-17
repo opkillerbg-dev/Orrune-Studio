@@ -234,7 +234,7 @@ fn rainmeter_config_name(root: &Path) -> Result<String, String> {
             _ => None,
         })
         .collect::<Vec<_>>()
-        .join("\");
+        .join("\\");
 
     if config_name.is_empty()
         || config_name.chars().any(|ch| matches!(ch as u32, 34 | 91 | 93) || ch.is_control())
