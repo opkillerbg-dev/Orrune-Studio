@@ -27,7 +27,7 @@ The current main INI and Lua engine consume these settings:
 - Glass renderer: GlassHex, GlassR, GlassG, GlassB, GlassClarity, GlassGloss, GlassWarmth, LightAngle, SheenPower
 - Clock/date depth: DepthShadow
 
-Do not expose a control simply because the Studio preview can display it. A setting must be consumed by the Rainmeter INI or Lua engine to affect the real desktop clock. The current Studio also contains some typography and formatting controls whose backing variables are not yet wired into the supplied skin source; those require a dedicated integration pass before the old settings panel can be retired.
+Do not expose a control simply because the Studio preview can display it. The Orrune skin now consumes clock/date font weights, clock/date character spacing, date format, and date case through its Variables.inc and meter/measure bindings. Independent date colour remains pending and must not be presented as applied to the real desktop clock. Keep the existing Settings panel and Lua logic intact as a fallback until Studio feature parity and Windows/Rainmeter validation are accepted.
 
 ## Transition policy
 
