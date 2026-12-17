@@ -4,6 +4,7 @@
 
 - Replaced the Studio’s forest-green UI with the reference palette: `#010736`, `#0D1C42`, `#22396F`, and `#FCF1D0`.
 - Reworked surface, navigation, border, selection, and text tones for a consistent navy-and-cream interface.
+- Locked Slint standard controls to Fluent Dark so buttons, inputs, and sliders remain dark regardless of the Windows appearance setting.
 - Kept the live clock text colours, colour-wheel selection, and Crystal/Frosted/Solar/Pure material swatches independent from the Studio theme.
 - Preserved the Phase 11 simplified layout, all existing controls, and Rainmeter integration.
 
