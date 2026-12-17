@@ -169,6 +169,11 @@ export component MainWindow inherits Window {
     in-out property <string> date-format: "LONG";
     in-out property <string> date-case: "Upper";
     in-out property <bool> show-date: true;
+    in-out property <float> layout-x: 550;
+    in-out property <float> layout-y: 68;
+    in-out property <string> layout-alignment: "Center";
+    in-out property <string> layout-vertical: "Top";
+    in-out property <float> date-gap: 26;
 
     callback page-selected(string);
     callback font-search-changed(string);
@@ -185,6 +190,15 @@ export component MainWindow inherits Window {
     callback date-format-selected(string);
     callback date-case-selected(string);
     callback toggle-show-date();
+    callback layout-alignment-selected(string);
+    callback layout-vertical-selected(string);
+    callback layout-x-preview(float);
+    callback layout-x-commit(float);
+    callback layout-y-preview(float);
+    callback layout-y-commit(float);
+    callback date-gap-preview(float);
+    callback date-gap-commit(float);
+    callback layout-reset();
     callback size-preview(float);
     callback size-commit(float);
     callback apply-color(string);
@@ -534,7 +548,73 @@ export component MainWindow inherits Window {
             Text { x: 36px; y: 704px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
         }
 
-        if root.active-page != "overview" && root.active-page != "appearance" && root.active-page != "typography": Rectangle {
+        if root.active-page == "layout": Rectangle {
+            x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
+            Text { x: 36px; y: 30px; text: "COMPOSITION  /  POSITION & PLACEMENT"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+            Text { x: 36px; y: 53px; text: "Layout"; color: #f0f4f0; font-size: 31px; font-weight: 600; }
+            Text { x: 36px; y: 97px; text: "Place the clock within its Rainmeter canvas."; color: #929e96; font-size: 13px; }
+
+            Rectangle {
+                x: 36px; y: 145px; width: 350px; height: 142px;
+                border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 18px; y: 16px; text: "HORIZONTAL ALIGNMENT"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 39px; text: "Choose the clock's anchor point."; color: #8d9b92; font-size: 10px; }
+                OptionChip { x: 18px; y: 78px; width: 94px; label: "LEFT"; selected: root.layout-alignment == "Left"; clicked => { root.layout-alignment-selected("Left"); } }
+                OptionChip { x: 125px; y: 78px; width: 94px; label: "CENTER"; selected: root.layout-alignment == "Center"; clicked => { root.layout-alignment-selected("Center"); } }
+                OptionChip { x: 232px; y: 78px; width: 94px; label: "RIGHT"; selected: root.layout-alignment == "Right"; clicked => { root.layout-alignment-selected("Right"); } }
+                Text { x: 18px; y: 116px; text: "The date follows the same alignment."; color: #718078; font-size: 9px; }
+            }
+
+            Rectangle {
+                x: 36px; y: 305px; width: 350px; height: 142px;
+                border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 18px; y: 16px; text: "VERTICAL PLACEMENT"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 39px; text: "Move the clock up or down."; color: #8d9b92; font-size: 10px; }
+                OptionChip { x: 18px; y: 78px; width: 94px; label: "TOP"; selected: root.layout-vertical == "Top"; clicked => { root.layout-vertical-selected("Top"); } }
+                OptionChip { x: 125px; y: 78px; width: 94px; label: "MIDDLE"; selected: root.layout-vertical == "Middle"; clicked => { root.layout-vertical-selected("Middle"); } }
+                OptionChip { x: 232px; y: 78px; width: 94px; label: "BOTTOM"; selected: root.layout-vertical == "Bottom"; clicked => { root.layout-vertical-selected("Bottom"); } }
+                Text { x: 18px; y: 116px; text: "Use fine position below for precise placement."; color: #718078; font-size: 9px; }
+            }
+
+            Rectangle {
+                x: 36px; y: 465px; width: 350px; height: 170px;
+                border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 18px; y: 15px; text: "FINE POSITION"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 44px; text: "HORIZONTAL"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 275px; y: 42px; width: 55px; text: round(root.layout-x) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 18px; y: 61px; width: 314px; height: 27px; minimum: 72; maximum: 1028; value <=> root.layout-x; changed(value) => { root.layout-x-preview(value); } released(value) => { root.layout-x-commit(value); } }
+                Text { x: 18px; y: 98px; text: "VERTICAL"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 275px; y: 96px; width: 55px; text: round(root.layout-y) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 18px; y: 115px; width: 314px; height: 27px; minimum: 64; maximum: 280; value <=> root.layout-y; changed(value) => { root.layout-y-preview(value); } released(value) => { root.layout-y-commit(value); } }
+            }
+
+            Rectangle {
+                x: 404px; y: 145px; width: 417px; height: 490px;
+                border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
+                Text { x: 18px; y: 16px; text: "CANVAS MAP"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 38px; text: "1100 × 500  /  clock and date origin"; color: #829087; font-size: 9px; }
+                Rectangle {
+                    x: 18px; y: 62px; width: 381px; height: 190px;
+                    border-radius: 12px; background: #0e1511; border-width: 1px; border-color: #2b3931;
+                    Rectangle { x: 18px; y: 18px; width: 345px; height: 140px; border-radius: 5px; background: #111b15; border-width: 1px; border-color: #29372f; }
+                    Rectangle { x: 18px; y: 18px + (root.layout-y - root.date-gap) / 500 * 140px - 4px; width: 345px; height: 1px; background: #506c59; }
+                    Rectangle { x: 18px + root.layout-x / 1100 * 345px - 4px; y: 18px + (root.layout-y - root.date-gap) / 500 * 140px - 4px; width: 8px; height: 8px; border-radius: 4px; background: #8ecca5; border-width: 1px; border-color: #e1f3e7; }
+                    Rectangle { x: 18px + root.layout-x / 1100 * 345px - 5px; y: 18px + root.layout-y / 500 * 140px - 5px; width: 10px; height: 10px; border-radius: 5px; background: #c3e8d1; border-width: 1px; border-color: #f2fff6; }
+                    Text { x: 18px; y: 164px; text: "DATE"; color: #8ecca5; font-size: 8px; letter-spacing: 0.8px; }
+                    Text { x: 315px; y: 164px; text: "CLOCK"; color: #c3e8d1; font-size: 8px; letter-spacing: 0.8px; horizontal-alignment: right; }
+                }
+                Text { x: 18px; y: 267px; text: "DATE GAP"; color: #aab7ae; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 333px; y: 265px; width: 48px; text: round(root.date-gap) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Slider { x: 18px; y: 285px; width: 363px; height: 30px; minimum: 18; maximum: 56; value <=> root.date-gap; changed(value) => { root.date-gap-preview(value); } released(value) => { root.date-gap-commit(value); } }
+                Text { x: 18px; y: 326px; width: 365px; text: "Controls the distance between the date line and the clock. The date stays above the time."; color: #829087; font-size: 10px; wrap: word-wrap; }
+                Rectangle { x: 18px; y: 378px; width: 381px; height: 1px; background: #29372f; }
+                Button { x: 18px; y: 400px; width: 116px; height: 34px; text: "Reset layout"; clicked => { root.layout-reset(); } }
+                Text { x: 148px; y: 400px; width: 250px; height: 34px; text: "Changes save to Orrune Variables.inc."; color: #718078; font-size: 9px; vertical-alignment: center; wrap: word-wrap; }
+            }
+            Text { x: 36px; y: 704px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+        }
+
+        if root.active-page != "overview" && root.active-page != "appearance" && root.active-page != "typography" && root.active-page != "layout": Rectangle {
             x: 220px; y: 0px; width: 860px; height: 100%; background: #0b100e;
             Text { x: 36px; y: 30px; text: "ORRUNE STUDIO  /  WORKSPACE"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
             Text { x: 36px; y: 53px; text: root.active-page; color: #f0f4f0; font-size: 31px; font-weight: 600; }

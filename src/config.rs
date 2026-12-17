@@ -36,6 +36,10 @@ pub struct InitialSettings {
     pub date_format: String,
     pub date_case: String,
     pub show_date: bool,
+    pub layout_x: i32,
+    pub layout_y: i32,
+    pub layout_alignment: String,
+    pub date_gap: i32,
 }
 
 impl SkinConfig {
@@ -146,6 +150,14 @@ impl SkinConfig {
             date_format: values.get("DateFormat").cloned().unwrap_or_else(|| "%A, %B %#d".to_string()),
             date_case: values.get("DateCase").cloned().unwrap_or_else(|| "Upper".to_string()),
             show_date: values.get("ShowDate").and_then(|value| value.parse::<u8>().ok()).unwrap_or(1) != 0,
+            layout_x: parse_integer(values.get("LayoutX"), 550).clamp(72, 1028),
+            layout_y: parse_integer(values.get("LayoutY"), 68).clamp(64, 280),
+            layout_alignment: match values.get("LayoutAlignment").map(String::as_str) {
+                Some("Left") => "Left".to_string(),
+                Some("Right") => "Right".to_string(),
+                _ => "Center".to_string(),
+            },
+            date_gap: parse_integer(values.get("DateGap"), 26).clamp(18, 56),
         }
     }
 
@@ -417,6 +429,38 @@ mod tests {
         let skin = SkinConfig::from_root(&root).unwrap();
         assert_eq!(skin.main_ini_file, "Stretched Clock.ini");
         assert_eq!(skin.rainmeter_config, root.file_name().unwrap().to_string_lossy().into_owned());
+        fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn layout_settings_default_and_clamp_safely() {
+        use std::time::{SystemTime, UNIX_EPOCH};
+        let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
+        let root = std::env::temp_dir().join(format!("orrune-layout-settings-test-{}-{unique}", std::process::id()));
+        fs::create_dir_all(root.join("@Resources")).unwrap();
+        fs::write(root.join("Orrune.ini"), "[Rainmeter]\n").unwrap();
+        let variables = root.join("@Resources").join("Variables.inc");
+        fs::write(&variables, "[Variables]\n").unwrap();
+
+        let skin = SkinConfig::from_root(&root).unwrap();
+        let defaults = skin.read_settings();
+        assert_eq!(defaults.layout_x, 550);
+        assert_eq!(defaults.layout_y, 68);
+        assert_eq!(defaults.layout_alignment, "Center");
+        assert_eq!(defaults.date_gap, 26);
+
+        fs::write(
+            &variables,
+            "[Variables]\nLayoutX=5000\nLayoutY=12\nLayoutAlignment=Right\nDateGap=99\n",
+        ).unwrap();
+        let clamped = skin.read_settings();
+        assert_eq!(clamped.layout_x, 1028);
+        assert_eq!(clamped.layout_y, 64);
+        assert_eq!(clamped.layout_alignment, "Right");
+        assert_eq!(clamped.date_gap, 56);
+
+        fs::write(&variables, "[Variables]\nLayoutAlignment=Diagonal\n").unwrap();
+        assert_eq!(skin.read_settings().layout_alignment, "Center");
         fs::remove_dir_all(root).unwrap();
     }
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.6.0 — Layout editor and Rainmeter placement bindings
+
+- Added a dedicated Layout workspace with horizontal alignment and vertical placement presets.
+- Added fine horizontal/vertical position sliders and adjustable date-to-clock spacing.
+- Added a scaled canvas map and a one-click layout reset.
+- Added LayoutX, LayoutY, LayoutAlignment, and DateGap to the Orrune skin variables and bound them to both text meters.
+- Connected live preview, committed persistence, and the existing Variables.inc recovery backup workflow.
+- Retained the original Rainmeter Settings panel and legacy StretchedClock discovery as fallback paths.
+
 ## 0.5.0 — Orrune skin identity and migration support
 
 - Renamed the Rainmeter skin identity to Orrune: the skin folder is Orrune and its main config is Orrune.ini.

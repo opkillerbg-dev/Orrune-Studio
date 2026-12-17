@@ -47,6 +47,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         date_format: "%A, %B %#d".to_string(),
         date_case: "Upper".to_string(),
         show_date: true,
+        layout_x: 550,
+        layout_y: 68,
+        layout_alignment: "Center".to_string(),
+        date_gap: 26,
     });
 
     let hsv_state = Rc::new(RefCell::new(rgb_to_hsv(settings.glass_rgb)));
@@ -82,6 +86,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_date_format(date_format_label(&settings.date_format).into());
     ui.set_date_case(settings.date_case.clone().into());
     ui.set_show_date(settings.show_date);
+    ui.set_layout_x(settings.layout_x as f32);
+    ui.set_layout_y(settings.layout_y as f32);
+    ui.set_layout_alignment(settings.layout_alignment.clone().into());
+    ui.set_layout_vertical(layout_vertical_label(settings.layout_y).into());
+    ui.set_date_gap(settings.date_gap as f32);
     ui.set_clock_size(settings.clock_size);
     ui.set_preview_color(slint::Color::from_rgb_u8(settings.glass_rgb.0, settings.glass_rgb.1, settings.glass_rgb.2));
     ui.set_preview_clock_color(slint::Color::from_rgb_u8(255, 255, 255));
@@ -125,6 +134,194 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         ui.on_page_selected(move |page| {
             if let Some(ui) = ui_weak.upgrade() {
                 ui.set_active_page(page);
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_alignment_selected(move |alignment| {
+            let alignment = alignment.to_string();
+            let x = match alignment.as_str() {
+                "Left" => 72,
+                "Center" => 550,
+                "Right" => 1028,
+                _ => return,
+            };
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![
+                    ("LayoutAlignment".to_string(), alignment.clone()),
+                    ("LayoutX".to_string(), x.to_string()),
+                ],
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Clock alignment retained by Rainmeter.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_layout_alignment(alignment.into());
+                ui.set_layout_x(x as f32);
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_vertical_selected(move |position| {
+            let position = position.to_string();
+            let y = match position.as_str() {
+                "Top" => 68,
+                "Middle" => 170,
+                "Bottom" => 270,
+                _ => return,
+            };
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("LayoutY".to_string(), y.to_string())],
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Clock vertical placement retained by Rainmeter.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_layout_vertical(position.into());
+                ui.set_layout_y(y as f32);
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_x_preview(move |value| {
+            let value = value.round().clamp(72.0, 1028.0) as i32;
+            preview_setting_group(
+                &bridge,
+                vec![("LayoutX".to_string(), value.to_string())],
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Previewing horizontal clock position.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_x_commit(move |value| {
+            let value = value.round().clamp(72.0, 1028.0) as i32;
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("LayoutX".to_string(), value.to_string())],
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Horizontal clock position retained by Rainmeter.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_y_preview(move |value| {
+            let value = value.round().clamp(64.0, 280.0) as i32;
+            preview_setting_group(
+                &bridge,
+                vec![("LayoutY".to_string(), value.to_string())],
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Previewing vertical clock position.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_layout_vertical(layout_vertical_label(value).into());
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_y_commit(move |value| {
+            let value = value.round().clamp(64.0, 280.0) as i32;
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("LayoutY".to_string(), value.to_string())],
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Vertical clock position retained by Rainmeter.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_layout_vertical(layout_vertical_label(value).into());
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_gap_preview(move |value| {
+            let value = value.round().clamp(18.0, 56.0) as i32;
+            preview_setting_group(
+                &bridge,
+                vec![("DateGap".to_string(), value.to_string())],
+                &["MeterDate"],
+                &ui_weak,
+                "Previewing date spacing.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_gap_commit(move |value| {
+            let value = value.round().clamp(18.0, 56.0) as i32;
+            commit_setting_group(
+                &bridge,
+                &skin,
+                vec![("DateGap".to_string(), value.to_string())],
+                &["MeterDate"],
+                &ui_weak,
+                "Date spacing retained by Rainmeter.",
+            );
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_layout_reset(move || {
+            let updates = vec![
+                ("LayoutX".to_string(), "550".to_string()),
+                ("LayoutY".to_string(), "68".to_string()),
+                ("LayoutAlignment".to_string(), "Center".to_string()),
+                ("DateGap".to_string(), "26".to_string()),
+            ];
+            commit_setting_group(
+                &bridge,
+                &skin,
+                updates,
+                &["MeterDate", "MeterClock"],
+                &ui_weak,
+                "Layout restored to its default position.",
+            );
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_layout_x(550.0);
+                ui.set_layout_y(68.0);
+                ui.set_layout_alignment("Center".into());
+                ui.set_layout_vertical("Top".into());
+                ui.set_date_gap(26.0);
             }
         });
     }
@@ -846,6 +1043,16 @@ fn commit_setting_group(
             (Ok(()), Err(error)) => ui.set_footer_status(format!("Settings retained; Rainmeter update failed: {error}").into()),
             (Err(save_error), Err(preview_error)) => ui.set_footer_status(format!("Save failed: {save_error} · Rainmeter update failed: {preview_error}").into()),
         }
+    }
+}
+
+fn layout_vertical_label(y: i32) -> &'static str {
+    if y < 115 {
+        "Top"
+    } else if y < 220 {
+        "Middle"
+    } else {
+        "Bottom"
     }
 }
 
