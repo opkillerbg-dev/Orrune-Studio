@@ -2,7 +2,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fs;
 use std::path::Path;
 use std::sync::Arc;
-use std::sync::Arc;
 
 /// Register the fonts bundled inside the Rainmeter skin with Slint before the UI starts.
 /// Rainmeter loads @Resources/Fonts automatically; a separate Windows process does not.
