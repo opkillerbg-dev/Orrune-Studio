@@ -117,6 +117,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_glass_warmth(f32::from(settings.glass_warmth));
     ui.set_light_angle(f32::from(settings.light_angle));
     ui.set_sheen_power(f32::from(settings.sheen_power));
+    ui.set_active_glass_preset(detect_glass_preset(&settings).into());
     ui.set_wheel_image(generate_color_wheel());
     update_color_ui(&ui, *hsv_state.borrow());
 
@@ -844,6 +845,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let rgb = hsv_to_rgb(hsv);
             let result = bridge.borrow().preview_color(&format_hex(rgb), rgb);
             if let Some(ui) = ui_weak.upgrade() {
+                ui.set_active_glass_preset("Custom".into());
                 update_color_ui(&ui, hsv);
                 match result {
                     Ok(()) => ui.set_footer_status(format!("Previewing tint · {}", format_hex(rgb)).into()),
@@ -877,6 +879,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let rgb = hsv_to_rgb(hsv);
             let result = bridge.borrow().preview_color(&format_hex(rgb), rgb);
             if let Some(ui) = ui_weak.upgrade() {
+                ui.set_active_glass_preset("Custom".into());
                 update_color_ui(&ui, hsv);
                 if let Err(error) = result {
                     ui.set_footer_status(error.into());
@@ -905,6 +908,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             let values = clamp_glass_values(clarity, gloss, warmth, angle, sheen);
             let result = bridge.borrow().preview_glass_settings(values.0, values.1, values.2, values.3, values.4);
             if let Some(ui) = ui_weak.upgrade() {
+                ui.set_active_glass_preset("Custom".into());
                 match result {
                     Ok(()) => ui.set_footer_status("Previewing glass material and lighting".into()),
                     Err(error) => ui.set_footer_status(error.into()),
@@ -930,11 +934,44 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 .and_then(|skin| skin.persist_values(&updates).map_err(|error| error.to_string()));
             let preview_result = bridge.borrow().preview_glass_settings(values.0, values.1, values.2, values.3, values.4);
             if let Some(ui) = ui_weak.upgrade() {
+                ui.set_active_glass_preset("Custom".into());
                 match (persist_result, preview_result) {
                     (Ok(()), Ok(())) => ui.set_footer_status("Glass settings retained by Rainmeter".into()),
                     (Err(error), _) => ui.set_footer_status(format!("Preview updated; settings file write failed: {error}").into()),
                     (Ok(()), Err(error)) => ui.set_footer_status(format!("Settings retained; Rainmeter update failed: {error}").into()),
                 }
+            }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let hsv_state = hsv_state.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_glass_preset_selected(move |preset_id| {
+            let Some(preset) = glass_preset(preset_id.as_str()) else {
+                if let Some(ui) = ui_weak.upgrade() {
+                    ui.set_footer_status("That material preset is not available.".into());
+                }
+                return;
+            };
+            let updates = glass_preset_updates(preset);
+            commit_setting_group(
+                &bridge,
+                &skin,
+                updates,
+                &["MeterClock", "MeterDate"],
+                &ui_weak,
+                &format!("{} material applied and retained by Rainmeter.", preset.label),
+            );
+            *hsv_state.borrow_mut() = rgb_to_hsv(preset.rgb);
+            if let Some(ui) = ui_weak.upgrade() {
+                ui.set_active_glass_preset(preset.label.into());
+                ui.set_glass_clarity(preset.clarity as f32);
+                ui.set_glass_gloss(preset.gloss as f32);
+                ui.set_glass_warmth(preset.warmth as f32);
+                update_color_ui(&ui, *hsv_state.borrow());
             }
         });
     }
@@ -1175,6 +1212,49 @@ fn commit_setting_group(
     }
 }
 
+#[derive(Clone, Copy)]
+struct GlassPreset {
+    id: &'static str,
+    label: &'static str,
+    hex: &'static str,
+    rgb: (u8, u8, u8),
+    clarity: u8,
+    gloss: u8,
+    warmth: u8,
+}
+
+const GLASS_PRESETS: [GlassPreset; 4] = [
+    GlassPreset { id: "crystal", label: "Crystal", hex: "#B9E8FF", rgb: (185, 232, 255), clarity: 34, gloss: 85, warmth: 62 },
+    GlassPreset { id: "frosted", label: "Frosted", hex: "#E6F4FF", rgb: (230, 244, 255), clarity: 78, gloss: 60, warmth: 20 },
+    GlassPreset { id: "solar", label: "Solar", hex: "#FFE6B8", rgb: (255, 230, 184), clarity: 42, gloss: 88, warmth: 92 },
+    GlassPreset { id: "pure", label: "Pure", hex: "#FFFFFF", rgb: (255, 255, 255), clarity: 52, gloss: 95, warmth: 0 },
+];
+
+fn glass_preset(id: &str) -> Option<GlassPreset> {
+    GLASS_PRESETS.iter().copied().find(|preset| preset.id == id)
+}
+
+fn glass_preset_updates(preset: GlassPreset) -> Vec<(String, String)> {
+    vec![
+        ("GlassHex".to_string(), preset.hex.to_string()),
+        ("GlassR".to_string(), preset.rgb.0.to_string()),
+        ("GlassG".to_string(), preset.rgb.1.to_string()),
+        ("GlassB".to_string(), preset.rgb.2.to_string()),
+        ("GlassClarity".to_string(), preset.clarity.to_string()),
+        ("GlassGloss".to_string(), preset.gloss.to_string()),
+        ("GlassWarmth".to_string(), preset.warmth.to_string()),
+    ]
+}
+
+fn detect_glass_preset(settings: &config::InitialSettings) -> &'static str {
+    GLASS_PRESETS.iter().find(|preset| {
+        settings.glass_rgb == preset.rgb
+            && settings.glass_clarity == preset.clarity
+            && settings.glass_gloss == preset.gloss
+            && settings.glass_warmth == preset.warmth
+    }).map(|preset| preset.label).unwrap_or("Custom")
+}
+
 fn shadow_setting_updates(
     enabled: bool,
     opacity: f32,
@@ -1348,6 +1428,7 @@ fn apply_tint(
     };
     let preview_result = bridge.borrow().preview_color(&hex, rgb);
     if let Some(ui) = ui_weak.upgrade() {
+        ui.set_active_glass_preset("Custom".into());
         match (save_result, preview_result) {
             (Ok(()), Ok(())) if persist => ui.set_footer_status(format!("Tint applied · {hex} · retained by Rainmeter").into()),
             (Ok(()), Ok(())) => ui.set_footer_status(format!("Previewing tint · {hex}").into()),
@@ -1420,5 +1501,32 @@ mod tests {
     #[test]
     fn glass_controls_are_clamped_to_supported_ranges() {
         assert_eq!(clamp_glass_values(-5.0, 120.0, 60.0, 250.0, 25.0), (0, 100, 60, 180, 25));
+    }
+}
+
+
+#[cfg(test)]
+mod glass_preset_tests {
+    use super::*;
+
+    #[test]
+    fn all_legacy_glass_presets_map_to_the_expected_variables() {
+        assert_eq!(GLASS_PRESETS.len(), 4);
+        for preset in GLASS_PRESETS {
+            let values = glass_preset_updates(preset);
+            assert_eq!(values.len(), 7);
+            assert_eq!(values[0], ("GlassHex".to_string(), preset.hex.to_string()));
+            assert_eq!(values[1].1, preset.rgb.0.to_string());
+            assert_eq!(values[2].1, preset.rgb.1.to_string());
+            assert_eq!(values[3].1, preset.rgb.2.to_string());
+            assert_eq!(values[4].1, preset.clarity.to_string());
+            assert_eq!(values[5].1, preset.gloss.to_string());
+            assert_eq!(values[6].1, preset.warmth.to_string());
+        }
+    }
+
+    #[test]
+    fn unknown_glass_preset_is_rejected() {
+        assert!(glass_preset("unknown").is_none());
     }
 }

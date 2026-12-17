@@ -80,11 +80,20 @@ impl RainmeterBridge {
             }
         }
         let reload_glass_engine = values.iter().any(|(key, _)| {
-            key.starts_with("Shadow") || key.starts_with("Sweep")
+            key.starts_with("Glass")
+                || key.starts_with("Shadow")
+                || key.starts_with("Sweep")
+                || key == "LightAngle"
+                || key == "SheenPower"
         });
         if reload_glass_engine {
             command.push_str(&format!(
                 "[!CommandMeasure \"MeasureGlassEngine\" \"ReloadVars()\" \"{config}\"]"
+            ));
+        }
+        if values.iter().any(|(key, _)| key == "GlassHex") {
+            command.push_str(&format!(
+                "[!CommandMeasure \"MeasureGlassEngine\" \"TriggerSweep()\" \"{config}\"]"
             ));
         }
         for meter in meters {

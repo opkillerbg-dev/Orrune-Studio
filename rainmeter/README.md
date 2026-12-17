@@ -29,8 +29,9 @@ The current main INI and Lua engine consume these settings:
 - Clock/date depth: DepthShadow
 - Layout: LayoutX, LayoutY, LayoutAlignment, DateGap
 - Effects: ShadowEnabled, ShadowOpacity, ShadowBlur, ShadowDistance, ShadowAngle, SweepEnabled, SweepDuration
+- Material presets: GlassHex, GlassR, GlassG, GlassB, GlassClarity, GlassGloss, GlassWarmth
 
-Do not expose a control simply because the Studio preview can display it. The Orrune skin consumes typography, layout, and Effects controls through Variables.inc and its Rainmeter meters/Lua engine. Shadow settings control opacity, softness, distance, and direction for the clock and date; sweep settings control the optional minute highlight. Independent date colour remains pending and must not be presented as applied to the real desktop clock. Keep the existing Settings panel and Lua logic intact as a fallback until Studio feature parity and Windows/Rainmeter validation are accepted.
+Do not expose a control simply because the Studio preview can display it. The Orrune skin consumes typography, layout, Effects, and material preset values through Variables.inc and its Rainmeter meters/Lua engine. Shadow settings control opacity, softness, distance, and direction for the clock and date; sweep settings control the optional minute highlight. The Studio Presets workspace mirrors the original SettingsLogic.lua material recipes: Crystal (#B9E8FF, 34/85/62), Frosted (#E6F4FF, 78/60/20), Solar (#FFE6B8, 42/88/92), and Pure (#FFFFFF, 52/95/0), where the three numeric values are clarity, gloss, and warmth percentages. Presets update only the material tint and three material sliders. Independent date colour remains pending and must not be presented as applied to the real desktop clock. Keep the existing Settings panel and Lua logic intact as a fallback until Studio feature parity and Windows/Rainmeter validation are accepted.
 
 ## Transition policy
 

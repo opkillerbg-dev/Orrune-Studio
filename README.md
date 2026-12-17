@@ -6,9 +6,9 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 07 — Effects editor and simplified skin entry point**
+**Phase 08 — Presets gallery and material controls**
 
-The application recognizes Orrune skins using the new `Clock.ini` entry point. Existing installations using the previous `Orrune.ini` or legacy `Stretched Clock.ini` names remain supported automatically. The current workspaces include Overview, Appearance, Typography, Layout, and Effects.
+The application recognizes Orrune skins using the new `Clock.ini` entry point. Existing installations using the previous `Orrune.ini` or legacy `Stretched Clock.ini` names remain supported automatically. The current workspaces include Overview, Appearance, Typography, Layout, Effects, and Presets.
 
 ### Overview
 - Rainmeter connection status.
@@ -41,6 +41,13 @@ The application recognizes Orrune skins using the new `Clock.ini` entry point. E
 - Shadow opacity, softness/blur, distance, and light-direction controls.
 - Optional minute light sweep with adjustable animation duration.
 - Live Rainmeter updates and persistent settings through the LiquidGlass.lua engine.
+
+### Presets
+- Four material presets: Crystal, Frosted, Solar, and Pure.
+- Preset cards show their tint, diffusion, gloss, and warmth values.
+- The active material is detected from the saved skin settings and highlighted.
+- Applying a preset updates the live clock, persists the values, and triggers the existing light sweep when enabled.
+- Presets change only GlassHex/RGB, GlassClarity, GlassGloss, and GlassWarmth. Typography, layout, shadows, and sweep configuration are preserved.
 
 The native preview reflects the controls shown in Studio. A preview change is not proof that the Rainmeter skin itself consumes the same setting; see the integration status below.
 
@@ -81,7 +88,7 @@ The main skin still opens its original Settings panel when the clock is clicked.
 
 ## Live preview and persistence
 
-Overview and Typography share the same clock-face preview. Layout uses a proportional 1100 × 500 canvas map. Effects update the actual Rainmeter meters and Lua engine live; Rainmeter remains the authoritative renderer for shadow and light behaviour.
+Overview and Typography share the same clock-face preview. Layout uses a proportional 1100 × 500 canvas map. Effects update the actual Rainmeter meters and Lua engine live; Presets apply the four curated material recipes to the real skin. Rainmeter remains the authoritative renderer for shadow, light and glass behaviour.
 
 Committed settings are written to the selected skin's Variables.inc. Before each write batch, Studio creates a Variables.inc.orrune-backup recovery copy beside the file. Live edits are sent through Rainmeter's window-message command interface.
 
@@ -105,9 +112,11 @@ GitHub Actions builds OrruneStudio.exe on windows-latest and uploads it as the O
 4. Confirm clock size, font families and weights, date size and format/case, clock/date letter spacing, date visibility, and glass controls update the actual skin.
 5. In Layout, test Left/Center/Right, Top/Middle/Bottom, both fine-position sliders, and the date-gap slider. Confirm both clock and date move as expected.
 6. In Effects, test shadows on/off, opacity, blur, distance, direction, minute sweep on/off, and sweep duration. Confirm changes apply to the live skin.
-7. Close Studio, reload Rainmeter, and confirm all committed typography, layout, appearance, and effects settings remain.
-8. Confirm Variables.inc.orrune-backup exists beside Variables.inc.
-9. Repeat discovery with a previous Orrune.ini installation and a legacy StretchedClock installation to verify filename compatibility.
+7. In Presets, apply Crystal, Frosted, Solar, and Pure one by one. Confirm the active card updates, the live tint/material changes, and the seven material variables are persisted.
+8. Change one Appearance colour or glass slider and confirm the preset indicator returns to Custom. Confirm typography, layout, shadow and sweep values are not overwritten by a material preset.
+9. Close Studio, reload Rainmeter, and confirm all committed typography, layout, appearance, effects, and material settings remain.
+10. Confirm Variables.inc.orrune-backup exists beside Variables.inc.
+11. Repeat discovery with a previous Orrune.ini installation and a legacy StretchedClock installation to verify filename compatibility.
 
 Keep the existing Rainmeter backup and Settings panel intact throughout migration.
 
@@ -138,3 +147,4 @@ The About / Credits button opens an About window containing Slint's official Abo
 - 0.5.0 — Orrune skin identity, config-aware Rainmeter commands, and legacy StretchedClock compatibility.
 - 0.6.0 — Layout editor with persisted alignment, placement, fine positioning, and date spacing.
 - 0.7.0 — Effects editor with shadow depth, opacity, direction, optional minute sweep, and Clock.ini as the first-time install entry point.
+- 0.8.0 — Presets gallery matching the four legacy material presets with active-state detection, live application, and persistent Glass* variable updates.

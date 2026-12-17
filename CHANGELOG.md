@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.8.0 — Presets gallery and material application
+
+- Replaced the Presets workspace placeholder with a four-card material gallery: Crystal, Frosted, Solar, and Pure.
+- Matched the existing Rainmeter SettingsLogic.lua preset values exactly.
+- Added active-preset detection from the current saved material variables and a Custom state after manual material edits.
+- Applying a preset writes GlassHex, GlassR, GlassG, GlassB, GlassClarity, GlassGloss, and GlassWarmth through the existing recovery-backed persistence path.
+- Extended the Rainmeter bridge to reload LiquidGlass.lua for Glass* changes and trigger the optional sweep after a full material preset is applied.
+- Added tests for preset variable mapping and unknown preset rejection.
+
 ## 0.7.0 — Effects editor and Clock.ini entry point
 
 - Added a dedicated Effects workspace for shadow enablement, opacity, softness, distance, and direction.
