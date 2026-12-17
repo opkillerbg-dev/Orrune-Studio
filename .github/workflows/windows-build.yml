@@ -45,15 +45,21 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/orrune-studio.exe dist/OrruneStudio.exe
           @'
-          Orrune Studio - Phase 01 Preview
+          Orrune Studio - Phase 04 (v0.4.0)
 
           Requirements:
           - Windows 10/11 x64
           - Rainmeter installed
-          - The StretchedClock skin installed in the Rainmeter Skins folder
+          - An existing StretchedClock skin installation
 
-          Start OrruneStudio.exe. Use Reconnect to activate the clock, then test size and colour.
-          This preview only implements the first two controls. Keep your existing Rainmeter skin backup.
+          Start OrruneStudio.exe with Rainmeter running.
+          On Overview, use Browse to select the StretchedClock root folder containing:
+          - Stretched Clock.ini
+          - @Resources/Variables.inc
+
+          Restart Orrune Studio after selecting a custom folder. Use Auto Detect to clear
+          the saved custom folder and return to automatic discovery. Keep your existing
+          Variables.inc backup and original Rainmeter settings panel intact.
           '@ | Set-Content dist/README-FIRST.txt
 
       - name: Upload Windows build
