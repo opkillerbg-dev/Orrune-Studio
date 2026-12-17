@@ -1,17 +1,19 @@
 import { AboutSlint, Button, ComboBox, LineEdit, Slider } from "std-widgets.slint";
 
+// Orrune Studio palette: Midnight Navy, Deep Navy, Slate Blue, and Warm Cream.
+
 component NavItem inherits Rectangle {
     in property <string> label;
     in property <string> page-id;
     in property <string> active-page;
     callback selected(string);
     height: 42px;
-    background: root.active-page == root.page-id ? #1d2b22 : transparent;
+    background: root.active-page == root.page-id ? #22396F : transparent;
     border-radius: 8px;
     Text {
         x: 14px; y: 0px; height: parent.height; vertical-alignment: center;
         text: root.label;
-        color: root.active-page == root.page-id ? #edf5ef : #89958d;
+        color: root.active-page == root.page-id ? #FCF1D0 : #AAB8D3;
         font-size: 13px; font-weight: root.active-page == root.page-id ? 600 : 400;
     }
     TouchArea { width: 100%; height: 100%; clicked => { root.selected(root.page-id); } }
@@ -23,13 +25,13 @@ component OptionChip inherits Rectangle {
     callback clicked();
     height: 32px;
     border-radius: 7px;
-    background: root.selected ? #294334 : #18221c;
+    background: root.selected ? #22396F : #0D1C42;
     border-width: 1px;
-    border-color: root.selected ? #789c82 : #2a372e;
+    border-color: root.selected ? #FCF1D0 : #22396F;
     Text {
         width: 100%; height: 100%;
         text: root.label;
-        color: root.selected ? #e8f2eb : #a5b0a8;
+        color: root.selected ? #FCF1D0 : #C6CDE0;
         font-size: 11px;
         font-weight: root.selected ? 600 : 500;
         horizontal-alignment: center;
@@ -122,7 +124,7 @@ export component MainWindow inherits Window {
     title: "Orrune Studio";
     preferred-width: 1080px; preferred-height: 740px;
     min-width: 1040px; min-height: 720px;
-    background: #0e1510;
+    background: #010736;
     in-out property <string> active-page: "overview";
     in-out property <string> active-glass-preset: "Custom";
     in-out property <float> clock-size: 195;
@@ -240,44 +242,44 @@ export component MainWindow inherits Window {
     callback about-slint();
 
     Rectangle {
-        width: 100%; height: 100%; background: #0e1510;
+        width: 100%; height: 100%; background: #010736;
         Rectangle {
             x: 0px; y: 0px; width: 220px; height: 100%;
-            background: #111a14; border-width: 1px; border-color: #26332a;
+            background: #0D1C42; border-width: 1px; border-color: #22396F;
             Rectangle {
-                x: 24px; y: 26px; width: 34px; height: 34px; border-radius: 11px; background: #c3e8d1;
-                Text { text: "O"; color: #102018; font-size: 21px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+                x: 24px; y: 26px; width: 34px; height: 34px; border-radius: 11px; background: #FCF1D0;
+                Text { text: "O"; color: #010736; font-size: 21px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
             }
-            Text { x: 70px; y: 24px; text: "ORRUNE"; color: #edf4ef; font-size: 18px; font-weight: 700; letter-spacing: 2px; }
-            Text { x: 70px; y: 47px; text: "DESKTOP STUDIO"; color: #75847b; font-size: 10px; letter-spacing: 1.5px; }
-            Rectangle { x: 22px; y: 86px; width: 176px; height: 1px; background: #25312b; }
-            Text { x: 25px; y: 111px; text: "SETTINGS"; color: #718078; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; }
+            Text { x: 70px; y: 24px; text: "ORRUNE"; color: #FCF1D0; font-size: 18px; font-weight: 700; letter-spacing: 2px; }
+            Text { x: 70px; y: 47px; text: "DESKTOP STUDIO"; color: #AAB8D3; font-size: 10px; letter-spacing: 1.5px; }
+            Rectangle { x: 22px; y: 86px; width: 176px; height: 1px; background: #22396F; }
+            Text { x: 25px; y: 111px; text: "SETTINGS"; color: #AAB8D3; font-size: 10px; font-weight: 600; letter-spacing: 0.8px; }
             NavItem { x: 14px; y: 142px; width: 192px; label: "Home"; page-id: "overview"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             NavItem { x: 14px; y: 190px; width: 192px; label: "Appearance"; page-id: "appearance"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             NavItem { x: 14px; y: 238px; width: 192px; label: "Text"; page-id: "typography"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             NavItem { x: 14px; y: 286px; width: 192px; label: "Position"; page-id: "layout"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             NavItem { x: 14px; y: 334px; width: 192px; label: "Effects"; page-id: "effects"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             NavItem { x: 14px; y: 382px; width: 192px; label: "Styles"; page-id: "presets"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
-            Rectangle { x: 22px; y: parent.height - 76px; width: 176px; height: 1px; background: #25312b; }
-            Text { x: 25px; y: parent.height - 56px; text: "ORRUNE STUDIO"; color: #86938b; font-size: 10px; letter-spacing: 1px; }
-            Text { x: 25px; y: parent.height - 37px; text: "Clock settings"; color: #5f6b64; font-size: 10px; }
+            Rectangle { x: 22px; y: parent.height - 76px; width: 176px; height: 1px; background: #22396F; }
+            Text { x: 25px; y: parent.height - 56px; text: "ORRUNE STUDIO"; color: #AAB8D3; font-size: 10px; letter-spacing: 1px; }
+            Text { x: 25px; y: parent.height - 37px; text: "Clock settings"; color: #AAB8D3; font-size: 10px; }
         }
 
         if root.active-page == "overview": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
-            Text { x: 36px; y: 48px; text: "Your clock"; color: #f0f4f0; font-size: 30px; font-weight: 600; }
-            Text { x: 36px; y: 91px; text: "Make a change and see it in the preview."; color: #a0ada4; font-size: 13px; }
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
+            Text { x: 36px; y: 48px; text: "Your clock"; color: #FCF1D0; font-size: 30px; font-weight: 600; }
+            Text { x: 36px; y: 91px; text: "Make a change and see it in the preview."; color: #C6CDE0; font-size: 13px; }
             Rectangle {
-                x: 575px; y: 39px; width: 246px; height: 42px; border-radius: 21px; background: #151e19; border-width: 1px; border-color: #27362e;
-                Rectangle { x: 14px; y: 16px; width: 8px; height: 8px; border-radius: 4px; background: root.is-connected ? #87d5a5 : #d2a16b; }
-                Text { x: 31px; y: 0px; width: 203px; height: 42px; vertical-alignment: center; text: root.connection-status; color: #dce8df; font-size: 11px; }
+                x: 575px; y: 39px; width: 246px; height: 42px; border-radius: 21px; background: #0D1C42; border-width: 1px; border-color: #22396F;
+                Rectangle { x: 14px; y: 16px; width: 8px; height: 8px; border-radius: 4px; background: root.is-connected ? #FCF1D0 : #AAB8D3; }
+                Text { x: 31px; y: 0px; width: 203px; height: 42px; vertical-alignment: center; text: root.connection-status; color: #FCF1D0; font-size: 11px; }
             }
             Rectangle {
-                x: 36px; y: 145px; width: 500px; height: 282px; border-radius: 18px; background: #141d18; border-width: 1px; border-color: #29372f;
-                Text { x: 23px; y: 19px; text: "Clock preview"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; }
+                x: 36px; y: 145px; width: 500px; height: 282px; border-radius: 18px; background: #0D1C42; border-width: 1px; border-color: #22396F;
+                Text { x: 23px; y: 19px; text: "Clock preview"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1.6px; }
                 Rectangle {
-                    x: 432px; y: 19px; width: 43px; height: 23px; border-radius: 11px; background: #203d2d;
-                    Text { text: "LIVE"; color: #a9e0bd; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
+                    x: 432px; y: 19px; width: 43px; height: 23px; border-radius: 11px; background: #22396F;
+                    Text { text: "LIVE"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; width: 100%; height: 100%; }
                 }
                 ClockFacePreview {
                     x: 22px; y: 51px; width: 456px; height: 210px;
@@ -295,131 +297,131 @@ export component MainWindow inherits Window {
                     date-color: root.preview-date-color;
                     show-date: root.show-date;
                 }
-                Text { x: 22px; y: 263px; width: 456px; text: "Preview of your desktop clock"; color: #6f8075; font-size: 9px; letter-spacing: 0.8px; horizontal-alignment: center; }
+                Text { x: 22px; y: 263px; width: 456px; text: "Preview of your desktop clock"; color: #AAB8D3; font-size: 9px; letter-spacing: 0.8px; horizontal-alignment: center; }
             }
             Rectangle {
                 x: 554px; y: 145px; width: 267px; height: 282px; background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 20px; y: 19px; text: "Quick edits"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
-                Text { x: 20px; y: 64px; text: "Clock size"; color: #e7eee8; font-size: 13px; font-weight: 600; }
-                Text { x: 20px; y: 87px; text: "Adjust the scale of the desktop clock."; color: #8d9b92; font-size: 10px; }
-                Text { x: 207px; y: 62px; text: round(root.clock-size) + " px"; color: #b5e6c8; font-size: 12px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 20px; y: 19px; text: "Quick edits"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+                Text { x: 20px; y: 64px; text: "Clock size"; color: #FCF1D0; font-size: 13px; font-weight: 600; }
+                Text { x: 20px; y: 87px; text: "Adjust the scale of the desktop clock."; color: #B9C4DE; font-size: 10px; }
+                Text { x: 207px; y: 62px; text: round(root.clock-size) + " px"; color: #FCF1D0; font-size: 12px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 20px; y: 112px; width: 226px; height: 30px; minimum: 110; maximum: 320; value <=> root.clock-size; changed(value) => { root.size-preview(value); } released(value) => { root.size-commit(value); } }
-                Rectangle { x: 20px; y: 159px; width: 226px; height: 1px; background: #29372f; }
-                Text { x: 20px; y: 180px; text: "Clock colour"; color: #e7eee8; font-size: 13px; font-weight: 600; }
-                Rectangle { x: 20px; y: 211px; width: 26px; height: 26px; border-radius: 8px; background: root.preview-color; border-width: 1px; border-color: #dce8df; }
+                Rectangle { x: 20px; y: 159px; width: 226px; height: 1px; background: #22396F; }
+                Text { x: 20px; y: 180px; text: "Clock colour"; color: #FCF1D0; font-size: 13px; font-weight: 600; }
+                Rectangle { x: 20px; y: 211px; width: 26px; height: 26px; border-radius: 8px; background: root.preview-color; border-width: 1px; border-color: #FCF1D0; }
                 LineEdit { x: 55px; y: 207px; width: 112px; height: 34px; text <=> root.color-hex; }
                 Button { x: 174px; y: 207px; width: 72px; height: 34px; text: "Apply"; clicked => { root.apply-color(root.color-hex); } }
-                Text { x: 20px; y: 249px; text: "More colour options in Appearance"; color: #76877c; font-size: 10px; }
+                Text { x: 20px; y: 249px; text: "More colour options in Appearance"; color: #AAB8D3; font-size: 10px; }
             }
             Rectangle {
                 x: 36px; y: 449px; width: parent.width - 72px; height: 125px; background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 20px; y: 19px; text: "Rainmeter connection"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
-                Text { x: 20px; y: 43px; width: 390px; height: 34px; text: root.connection-detail; color: #c5d0c8; font-size: 11px; wrap: word-wrap; }
-                Text { x: 20px; y: 84px; width: 390px; height: 18px; text: root.skin-location-detail; color: #7f9186; font-size: 10px; }
+                Text { x: 20px; y: 19px; text: "Rainmeter connection"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; }
+                Text { x: 20px; y: 43px; width: 390px; height: 34px; text: root.connection-detail; color: #C6CDE0; font-size: 11px; wrap: word-wrap; }
+                Text { x: 20px; y: 84px; width: 390px; height: 18px; text: root.skin-location-detail; color: #AAB8D3; font-size: 10px; }
                 Button { x: 425px; y: 43px; width: 110px; height: 36px; text: "Browse"; clicked => { root.choose-skin-folder(); } }
                 Button { x: 545px; y: 43px; width: 110px; height: 36px; text: "Auto Detect"; clicked => { root.reset-skin-folder(); } }
                 Button { x: parent.width - 120px; y: 43px; width: 100px; height: 36px; text: "Reconnect"; clicked => { root.reconnect(); } }
             }
-            Rectangle { x: 36px; y: root.height - 141px; width: parent.width - 72px; height: 1px; background: #25312b; }
-            Text { x: 36px; y: root.height - 120px; text: "ORRUNE STUDIO"; color: #718078; font-size: 10px; letter-spacing: 1.4px; }
-            Text { x: 36px; y: root.height - 96px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Rectangle { x: 36px; y: root.height - 141px; width: parent.width - 72px; height: 1px; background: #22396F; }
+            Text { x: 36px; y: root.height - 120px; text: "ORRUNE STUDIO"; color: #AAB8D3; font-size: 10px; letter-spacing: 1.4px; }
+            Text { x: 36px; y: root.height - 96px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
             Button { x: parent.width - 162px; y: root.height - 117px; width: 123px; height: 33px; text: "About"; clicked => { root.about-slint(); } }
         }
 
         if root.active-page == "appearance": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
-            Text { x: 36px; y: 48px; text: "Appearance"; color: #f0f4f0; font-size: 30px; font-weight: 600; }
-            Text { x: 36px; y: 91px; text: "Choose a colour and switch between glass and solid text."; color: #a0ada4; font-size: 13px; }
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
+            Text { x: 36px; y: 48px; text: "Appearance"; color: #FCF1D0; font-size: 30px; font-weight: 600; }
+            Text { x: 36px; y: 91px; text: "Choose a colour and switch between glass and solid text."; color: #C6CDE0; font-size: 13px; }
             Rectangle {
                 x: 36px; y: 145px; width: parent.width - 72px; height: 310px; background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 20px; y: 17px; text: "Clock colour"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
-                Text { x: 20px; y: 38px; text: "Pick a colour, then adjust its brightness."; color: #839188; font-size: 10px; }
+                Text { x: 20px; y: 17px; text: "Clock colour"; color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
+                Text { x: 20px; y: 38px; text: "Pick a colour, then adjust its brightness."; color: #B9C4DE; font-size: 10px; }
                 ColorWheel {
                     x: 30px; y: 51px; width: 238px; height: 238px; wheel-image: root.wheel-image;
                     marker-x: root.color-marker-x; marker-y: root.color-marker-y;
                     changed(x, y) => { root.wheel-changed(x, y); }
                     committed => { root.wheel-committed(); }
                 }
-                Text { x: 300px; y: 63px; text: "Selected colour"; color: #94a298; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
-                Rectangle { x: 300px; y: 86px; width: 52px; height: 52px; border-radius: 12px; background: root.preview-color; border-width: 1px; border-color: #dce8df; }
-                Text { x: 365px; y: 87px; text: root.color-hex; color: #e7eee8; font-size: 15px; font-weight: 600; }
-                Text { x: 365px; y: 112px; text: "Updates the clock preview"; color: #849189; font-size: 10px; }
-                Text { x: 300px; y: 157px; text: "HEX"; color: #94a298; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 300px; y: 63px; text: "Selected colour"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Rectangle { x: 300px; y: 86px; width: 52px; height: 52px; border-radius: 12px; background: root.preview-color; border-width: 1px; border-color: #FCF1D0; }
+                Text { x: 365px; y: 87px; text: root.color-hex; color: #FCF1D0; font-size: 15px; font-weight: 600; }
+                Text { x: 365px; y: 112px; text: "Updates the clock preview"; color: #B9C4DE; font-size: 10px; }
+                Text { x: 300px; y: 157px; text: "HEX"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
                 LineEdit { x: 300px; y: 176px; width: 190px; height: 34px; text <=> root.color-hex; placeholder-text: "#B9E8FF"; }
                 Button { x: 500px; y: 176px; width: 88px; height: 34px; text: "Apply"; clicked => { root.apply-color(root.color-hex); } }
-                Text { x: 300px; y: 222px; text: "RGB values"; color: #94a298; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 300px; y: 222px; text: "RGB values"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
                 LineEdit { x: 300px; y: 241px; width: 78px; height: 32px; text <=> root.color-r-text; placeholder-text: "R"; }
                 LineEdit { x: 385px; y: 241px; width: 78px; height: 32px; text <=> root.color-g-text; placeholder-text: "G"; }
                 LineEdit { x: 470px; y: 241px; width: 78px; height: 32px; text <=> root.color-b-text; placeholder-text: "B"; }
                 Button { x: 558px; y: 241px; width: 88px; height: 32px; text: "Set"; clicked => { root.apply-rgb(root.color-r-text, root.color-g-text, root.color-b-text); } }
-                Text { x: 300px; y: 272px; text: "Brightness"; color: #94a298; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 590px; y: 269px; text: round(root.color-brightness) + "%"; color: #c3e8d1; font-size: 11px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 300px; y: 272px; text: "Brightness"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 590px; y: 269px; text: round(root.color-brightness) + "%"; color: #FCF1D0; font-size: 11px; font-weight: 700; horizontal-alignment: right; }
                 Slider {
                     x: 300px; y: 283px; width: 345px; height: 22px; minimum: 0; maximum: 100; value <=> root.color-brightness;
                     changed(value) => { root.brightness-preview(value); }
                     released(value) => { root.brightness-commit(value); }
                 }
             }
-            Rectangle { x: 36px; y: 461px; width: parent.width - 72px; height: 1px; background: #29362e; }
+            Rectangle { x: 36px; y: 461px; width: parent.width - 72px; height: 1px; background: #22396F; }
             Rectangle {
                 x: 36px; y: 475px; width: parent.width - 72px; height: 210px; background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 20px; y: 16px; text: "Glass finish"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
+                Text { x: 20px; y: 16px; text: "Glass finish"; color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.6px; }
                 OptionChip { x: parent.width - 165px; y: 8px; width: 142px; height: 28px; label: root.glass-enabled ? "Glass on" : "Solid mode"; selected: root.glass-enabled; clicked => { root.glass-enabled-toggled(); } }
-                Text { x: 20px; y: 38px; text: "Turn glass off for clean, solid text. Your shadow setting stays separate."; color: #839188; font-size: 10px; }
-                Text { x: 20px; y: 65px; text: "Blur"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 346px; y: 64px; text: round(root.glass-clarity) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 20px; y: 38px; text: "Turn glass off for clean, solid text. Your shadow setting stays separate."; color: #B9C4DE; font-size: 10px; }
+                Text { x: 20px; y: 65px; text: "Blur"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 346px; y: 64px; text: round(root.glass-clarity) + "%"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 20px; y: 82px; width: 326px; height: 22px; minimum: 0; maximum: 100; value <=> root.glass-clarity;
                     changed(value) => { root.glass-preview(value, root.glass-gloss, root.glass-warmth, root.light-angle, root.sheen-power); }
                     released(value) => { root.glass-commit(value, root.glass-gloss, root.glass-warmth, root.light-angle, root.sheen-power); }
                 }
-                Text { x: 20px; y: 119px; text: "Shine"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 346px; y: 118px; text: round(root.glass-gloss) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 20px; y: 119px; text: "Shine"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 346px; y: 118px; text: round(root.glass-gloss) + "%"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 20px; y: 136px; width: 326px; height: 22px; minimum: 0; maximum: 100; value <=> root.glass-gloss;
                     changed(value) => { root.glass-preview(root.glass-clarity, value, root.glass-warmth, root.light-angle, root.sheen-power); }
                     released(value) => { root.glass-commit(root.glass-clarity, value, root.glass-warmth, root.light-angle, root.sheen-power); }
                 }
-                Text { x: 20px; y: 173px; text: "Warmth"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 346px; y: 172px; text: round(root.glass-warmth) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 20px; y: 173px; text: "Warmth"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 346px; y: 172px; text: round(root.glass-warmth) + "%"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 20px; y: 190px; width: 326px; height: 18px; minimum: 0; maximum: 100; value <=> root.glass-warmth;
                     changed(value) => { root.glass-preview(root.glass-clarity, root.glass-gloss, value, root.light-angle, root.sheen-power); }
                     released(value) => { root.glass-commit(root.glass-clarity, root.glass-gloss, value, root.light-angle, root.sheen-power); }
                 }
-                Text { x: 400px; y: 65px; text: "Light direction"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: parent.width - 65px; y: 64px; width: 44px; text: round(root.light-angle) + "°"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 400px; y: 65px; text: "Light direction"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: parent.width - 65px; y: 64px; width: 44px; text: round(root.light-angle) + "°"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 400px; y: 82px; width: parent.width - 425px; height: 22px; minimum: 0; maximum: 180; value <=> root.light-angle;
                     changed(value) => { root.glass-preview(root.glass-clarity, root.glass-gloss, root.glass-warmth, value, root.sheen-power); }
                     released(value) => { root.glass-commit(root.glass-clarity, root.glass-gloss, root.glass-warmth, value, root.sheen-power); }
                 }
-                Text { x: 400px; y: 119px; text: "Shine strength"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: parent.width - 65px; y: 118px; width: 44px; text: round(root.sheen-power) + "%"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 400px; y: 119px; text: "Shine strength"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: parent.width - 65px; y: 118px; width: 44px; text: round(root.sheen-power) + "%"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 400px; y: 136px; width: parent.width - 425px; height: 22px; minimum: 0; maximum: 100; value <=> root.sheen-power;
                     changed(value) => { root.glass-preview(root.glass-clarity, root.glass-gloss, root.glass-warmth, root.light-angle, value); }
                     released(value) => { root.glass-commit(root.glass-clarity, root.glass-gloss, root.glass-warmth, root.light-angle, value); }
                 }
-                Text { x: 400px; y: 174px; width: parent.width - 425px; text: "More shine creates a brighter glass finish."; color: #748178; font-size: 10px; }
+                Text { x: 400px; y: 174px; width: parent.width - 425px; text: "More shine creates a brighter glass finish."; color: #AAB8D3; font-size: 10px; }
             }
-            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
         }
 
 
         if root.active-page == "typography": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
             Text {
                 x: 36px; y: 30px;
-                color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px;
+                color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1.8px;
             }
-            Text { x: 36px; y: 48px; text: "Text"; color: #f0f4f0; font-size: 30px; font-weight: 600; }
-            Text { x: 36px; y: 91px; text: "Choose how the time and date look."; color: #a0ada4; font-size: 13px; }
+            Text { x: 36px; y: 48px; text: "Text"; color: #FCF1D0; font-size: 30px; font-weight: 600; }
+            Text { x: 36px; y: 91px; text: "Choose how the time and date look."; color: #C6CDE0; font-size: 13px; }
 
             Rectangle {
                 x: 36px; y: 145px; width: 340px; height: 204px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 18px; y: 13px; text: "Font"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 13px; text: "Font"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
                 OptionChip {
                     x: 18px; y: 38px; width: 105px;
                     label: "Time"; selected: root.font-target == "Clock";
@@ -443,7 +445,7 @@ export component MainWindow inherits Window {
                     current-value: root.current-font;
                     selected(value) => { root.font-selected(value); }
                 }
-                Text { x: 18px; y: 158px; text: "Weight"; color: #819087; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 18px; y: 158px; text: "Weight"; color: #B9C4DE; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
                 for weight[index] in root.font-weight-options : OptionChip {
                     x: 62px + index * 33px; y: 152px; width: 30px; height: 27px;
                     label: weight;
@@ -453,14 +455,14 @@ export component MainWindow inherits Window {
                 Text {
                     x: 18px; y: 185px; width: 304px;
                     text: root.font-weight-info;
-                    color: #8b998f; font-size: 9px; wrap: word-wrap;
+                    color: #B9C4DE; font-size: 9px; wrap: word-wrap;
                 }
             }
 
             Rectangle {
                 x: 396px; y: 145px; width: 425px; height: 204px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 18px; y: 13px; text: "Preview"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 13px; text: "Preview"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
                 ClockFacePreview {
                     x: 12px; y: 32px; width: 401px; height: 160px;
                     compact: true;
@@ -479,18 +481,18 @@ export component MainWindow inherits Window {
                     show-date: root.show-date;
                 }
             }
-            Rectangle { x: 386px; y: 145px; width: 1px; height: 204px; background: #29362e; }
-            Rectangle { x: 36px; y: 356px; width: parent.width - 72px; height: 1px; background: #29362e; }
+            Rectangle { x: 386px; y: 145px; width: 1px; height: 204px; background: #22396F; }
+            Rectangle { x: 36px; y: 356px; width: parent.width - 72px; height: 1px; background: #22396F; }
             Rectangle {
                 x: 36px; y: 369px; width: parent.width - 72px; height: 166px;
                 background: transparent; border-width: 0px; border-color: transparent;
                 Text {
                     x: 20px; y: 15px; text: "Size and spacing";
-                    color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+                    color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
                 }
 
-                Text { x: 20px; y: 48px; text: "Time size"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 345px; y: 45px; width: 35px; text: round(root.clock-size) + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 20px; y: 48px; text: "Time size"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 345px; y: 45px; width: 35px; text: round(root.clock-size) + " px"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 20px; y: 66px; width: 360px; height: 21px;
                     minimum: 110; maximum: 320; value <=> root.clock-size;
@@ -498,8 +500,8 @@ export component MainWindow inherits Window {
                     released(value) => { root.size-commit(value); }
                 }
 
-                Text { x: 20px; y: 101px; text: "Date size"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 345px; y: 98px; width: 35px; text: round(root.date-size) + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 20px; y: 101px; text: "Date size"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 345px; y: 98px; width: 35px; text: round(root.date-size) + " px"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 20px; y: 119px; width: 360px; height: 21px;
                     minimum: 8; maximum: 42; value <=> root.date-size;
@@ -507,9 +509,9 @@ export component MainWindow inherits Window {
                     released(value) => { root.date-size-commit(value); }
                 }
 
-                Text { x: 420px; y: 48px; text: "Time spacing"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: parent.width - 61px; y: 45px; width: 36px; text: round(root.clock-tracking * 10) / 10 + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
-                Text { x: 420px; y: 146px; text: "Negative tightens · positive spreads"; color: #829087; font-size: 10px; }
+                Text { x: 420px; y: 48px; text: "Time spacing"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: parent.width - 61px; y: 45px; width: 36px; text: round(root.clock-tracking * 10) / 10 + " px"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 420px; y: 146px; text: "Negative tightens · positive spreads"; color: #B9C4DE; font-size: 10px; }
                 Slider {
                     x: 420px; y: 66px; width: parent.width - 425px; height: 21px;
                     minimum: -8; maximum: 20; value <=> root.clock-tracking;
@@ -517,8 +519,8 @@ export component MainWindow inherits Window {
                     released(value) => { root.clock-tracking-commit(value); }
                 }
 
-                Text { x: 420px; y: 101px; text: "Date spacing"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: parent.width - 61px; y: 98px; width: 36px; text: round(root.date-tracking * 10) / 10 + " px"; color: #c3e8d1; font-size: 10px; horizontal-alignment: right; }
+                Text { x: 420px; y: 101px; text: "Date spacing"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: parent.width - 61px; y: 98px; width: 36px; text: round(root.date-tracking * 10) / 10 + " px"; color: #FCF1D0; font-size: 10px; horizontal-alignment: right; }
                 Slider {
                     x: 420px; y: 119px; width: parent.width - 425px; height: 21px;
                     minimum: 0; maximum: 8; value <=> root.date-tracking;
@@ -527,32 +529,32 @@ export component MainWindow inherits Window {
                 }
             }
 
-            Rectangle { x: 36px; y: 542px; width: parent.width - 72px; height: 1px; background: #29362e; }
+            Rectangle { x: 36px; y: 542px; width: parent.width - 72px; height: 1px; background: #22396F; }
             Rectangle {
                 x: 36px; y: 555px; width: parent.width - 72px; height: 142px;
                 background: transparent; border-width: 0px; border-color: transparent;
                 Text {
                     x: 20px; y: 13px; text: "Formats and date colour";
-                    color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+                    color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
                 }
-                Text { x: 20px; y: 42px; text: "Time"; color: #819087; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 20px; y: 42px; text: "Time"; color: #B9C4DE; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
                 OptionChip { x: 86px; y: 35px; width: 100px; label: "12-hour"; selected: root.time-format == "12H"; clicked => { root.time-format-selected("12H"); } }
                 OptionChip { x: 192px; y: 35px; width: 100px; label: "12h padded"; selected: root.time-format == "12H PAD"; clicked => { root.time-format-selected("12H PAD"); } }
                 OptionChip { x: 298px; y: 35px; width: 100px; label: "24-hour"; selected: root.time-format == "24H"; clicked => { root.time-format-selected("24H"); } }
 
-                Text { x: 20px; y: 80px; text: "Date"; color: #819087; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 20px; y: 80px; text: "Date"; color: #B9C4DE; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
                 OptionChip { x: 86px; y: 73px; width: 100px; label: "Long"; selected: root.date-format == "LONG"; clicked => { root.date-format-selected("LONG"); } }
                 OptionChip { x: 192px; y: 73px; width: 100px; label: "Short"; selected: root.date-format == "SHORT"; clicked => { root.date-format-selected("SHORT"); } }
                 OptionChip { x: 298px; y: 73px; width: 100px; label: "Numeric"; selected: root.date-format == "NUMERIC"; clicked => { root.date-format-selected("NUMERIC"); } }
                 OptionChip { x: 404px; y: 73px; width: 100px; label: "Day"; selected: root.date-format == "DAY"; clicked => { root.date-format-selected("DAY"); } }
 
-                Text { x: 20px; y: 118px; text: "Case"; color: #819087; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 20px; y: 118px; text: "Case"; color: #B9C4DE; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
                 OptionChip { x: 86px; y: 111px; width: 88px; label: "Uppercase"; selected: root.date-case == "Upper"; clicked => { root.date-case-selected("Upper"); } }
                 OptionChip { x: 180px; y: 111px; width: 88px; label: "Normal"; selected: root.date-case == "None"; clicked => { root.date-case-selected("None"); } }
                 OptionChip { x: 274px; y: 111px; width: 88px; label: "Title"; selected: root.date-case == "Proper"; clicked => { root.date-case-selected("Proper"); } }
                 OptionChip { x: 368px; y: 111px; width: 88px; label: "Lowercase"; selected: root.date-case == "Lower"; clicked => { root.date-case-selected("Lower"); } }
 
-                Text { x: 530px; y: 13px; text: "Date colour"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 530px; y: 13px; text: "Date colour"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
                 LineEdit {
                     x: 530px; y: 35px; width: 122px; height: 29px;
                     text <=> root.date-color-hex;
@@ -563,8 +565,8 @@ export component MainWindow inherits Window {
                 LineEdit { x: 588px; y: 73px; width: 52px; height: 27px; text <=> root.date-color-g-text; placeholder-text: "G"; }
                 LineEdit { x: 646px; y: 73px; width: 52px; height: 27px; text <=> root.date-color-b-text; placeholder-text: "B"; }
                 Button { x: 706px; y: 73px; width: 56px; height: 27px; text: "Set"; clicked => { root.date-color-rgb-apply(); } }
-                Rectangle { x: 530px; y: 110px; width: 42px; height: 24px; border-radius: 6px; background: root.preview-date-color; border-width: 1px; border-color: #64766b; }
-                Text { x: 580px; y: 110px; width: 38px; height: 24px; text: "Preview"; color: #9aa79f; font-size: 9px; vertical-alignment: center; }
+                Rectangle { x: 530px; y: 110px; width: 42px; height: 24px; border-radius: 6px; background: root.preview-date-color; border-width: 1px; border-color: #22396F; }
+                Text { x: 580px; y: 110px; width: 38px; height: 24px; text: "Preview"; color: #B9C4DE; font-size: 9px; vertical-alignment: center; }
                 OptionChip {
                     x: 624px; y: 107px; width: 138px; height: 30px;
                     label: root.show-date ? "Show date" : "Hide date";
@@ -572,203 +574,203 @@ export component MainWindow inherits Window {
                     clicked => { root.toggle-show-date(); }
                 }
             }
-            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
         }
 
         if root.active-page == "layout": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
-            Text { x: 36px; y: 48px; text: "Position"; color: #f0f4f0; font-size: 30px; font-weight: 600; }
-            Text { x: 36px; y: 91px; text: "Choose where the clock sits on your desktop."; color: #a0ada4; font-size: 13px; }
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
+            Text { x: 36px; y: 48px; text: "Position"; color: #FCF1D0; font-size: 30px; font-weight: 600; }
+            Text { x: 36px; y: 91px; text: "Choose where the clock sits on your desktop."; color: #C6CDE0; font-size: 13px; }
 
             Rectangle {
                 x: 36px; y: 145px; width: 350px; height: 142px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 18px; y: 16px; text: "Alignment"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
-                Text { x: 18px; y: 39px; text: "Align the time and date together."; color: #8d9b92; font-size: 10px; }
+                Text { x: 18px; y: 16px; text: "Alignment"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 39px; text: "Align the time and date together."; color: #B9C4DE; font-size: 10px; }
                 OptionChip { x: 18px; y: 78px; width: 94px; label: "Left"; selected: root.layout-alignment == "Left"; clicked => { root.layout-alignment-selected("Left"); } }
                 OptionChip { x: 125px; y: 78px; width: 94px; label: "Center"; selected: root.layout-alignment == "Center"; clicked => { root.layout-alignment-selected("Center"); } }
                 OptionChip { x: 232px; y: 78px; width: 94px; label: "Right"; selected: root.layout-alignment == "Right"; clicked => { root.layout-alignment-selected("Right"); } }
-                Text { x: 18px; y: 116px; text: "The date moves with the time."; color: #718078; font-size: 10px; }
+                Text { x: 18px; y: 116px; text: "The date moves with the time."; color: #AAB8D3; font-size: 10px; }
             }
 
-            Rectangle { x: 36px; y: 295px; width: 350px; height: 1px; background: #29362e; }
+            Rectangle { x: 36px; y: 295px; width: 350px; height: 1px; background: #22396F; }
             Rectangle {
                 x: 36px; y: 305px; width: 350px; height: 142px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 18px; y: 16px; text: "Vertical position"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
-                Text { x: 18px; y: 39px; text: "Choose where the clock sits."; color: #8d9b92; font-size: 10px; }
+                Text { x: 18px; y: 16px; text: "Vertical position"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 39px; text: "Choose where the clock sits."; color: #B9C4DE; font-size: 10px; }
                 OptionChip { x: 18px; y: 78px; width: 94px; label: "Top"; selected: root.layout-vertical == "Top"; clicked => { root.layout-vertical-selected("Top"); } }
                 OptionChip { x: 125px; y: 78px; width: 94px; label: "Middle"; selected: root.layout-vertical == "Middle"; clicked => { root.layout-vertical-selected("Middle"); } }
                 OptionChip { x: 232px; y: 78px; width: 94px; label: "Bottom"; selected: root.layout-vertical == "Bottom"; clicked => { root.layout-vertical-selected("Bottom"); } }
-                Text { x: 18px; y: 116px; text: "Use the sliders below for fine adjustments."; color: #718078; font-size: 10px; }
+                Text { x: 18px; y: 116px; text: "Use the sliders below for fine adjustments."; color: #AAB8D3; font-size: 10px; }
             }
 
-            Rectangle { x: 36px; y: 455px; width: 350px; height: 1px; background: #29362e; }
-            Rectangle { x: 395px; y: 145px; width: 1px; height: 490px; background: #29362e; }
+            Rectangle { x: 36px; y: 455px; width: 350px; height: 1px; background: #22396F; }
+            Rectangle { x: 395px; y: 145px; width: 1px; height: 490px; background: #22396F; }
             Rectangle {
                 x: 36px; y: 465px; width: 350px; height: 170px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 18px; y: 15px; text: "Fine adjustments"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
-                Text { x: 18px; y: 44px; text: "Left / right"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 275px; y: 42px; width: 55px; text: round(root.layout-x) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 18px; y: 15px; text: "Fine adjustments"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 44px; text: "Left / right"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 275px; y: 42px; width: 55px; text: round(root.layout-x) + " px"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 18px; y: 61px; width: 314px; height: 27px; minimum: 72; maximum: 1028; value <=> root.layout-x; changed(value) => { root.layout-x-preview(value); } released(value) => { root.layout-x-commit(value); } }
-                Text { x: 18px; y: 98px; text: "Up / down"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 275px; y: 96px; width: 55px; text: round(root.layout-y) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 18px; y: 98px; text: "Up / down"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 275px; y: 96px; width: 55px; text: round(root.layout-y) + " px"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 18px; y: 115px; width: 314px; height: 27px; minimum: 64; maximum: 280; value <=> root.layout-y; changed(value) => { root.layout-y-preview(value); } released(value) => { root.layout-y-commit(value); } }
             }
 
             Rectangle {
                 x: 404px; y: 145px; width: 417px; height: 490px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 18px; y: 16px; text: "Position preview"; color: #dce7df; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
-                Text { x: 18px; y: 38px; text: "Shows where the time and date sit."; color: #829087; font-size: 10px; }
+                Text { x: 18px; y: 16px; text: "Position preview"; color: #FCF1D0; font-size: 10px; font-weight: 700; letter-spacing: 1.3px; }
+                Text { x: 18px; y: 38px; text: "Shows where the time and date sit."; color: #B9C4DE; font-size: 10px; }
                 Rectangle {
                     x: 18px; y: 62px; width: 381px; height: 190px;
-                    border-radius: 12px; background: #0e1511; border-width: 1px; border-color: #2b3931;
-                    Rectangle { x: 18px; y: 18px; width: 345px; height: 140px; border-radius: 5px; background: #111b15; border-width: 1px; border-color: #29372f; }
-                    Rectangle { x: 18px; y: 18px + (root.layout-y - root.date-gap) / 500 * 140px - 4px; width: 345px; height: 1px; background: #506c59; }
-                    Rectangle { x: 18px + root.layout-x / 1100 * 345px - 4px; y: 18px + (root.layout-y - root.date-gap) / 500 * 140px - 4px; width: 8px; height: 8px; border-radius: 4px; background: #8ecca5; border-width: 1px; border-color: #e1f3e7; }
-                    Rectangle { x: 18px + root.layout-x / 1100 * 345px - 5px; y: 18px + root.layout-y / 500 * 140px - 5px; width: 10px; height: 10px; border-radius: 5px; background: #c3e8d1; border-width: 1px; border-color: #f2fff6; }
-                    Text { x: 18px; y: 164px; text: "Date"; color: #8ecca5; font-size: 9px; letter-spacing: 0.8px; }
-                    Text { x: 315px; y: 164px; text: "Time"; color: #c3e8d1; font-size: 9px; letter-spacing: 0.8px; horizontal-alignment: right; }
+                    border-radius: 12px; background: #010736; border-width: 1px; border-color: #22396F;
+                    Rectangle { x: 18px; y: 18px; width: 345px; height: 140px; border-radius: 5px; background: #0D1C42; border-width: 1px; border-color: #22396F; }
+                    Rectangle { x: 18px; y: 18px + (root.layout-y - root.date-gap) / 500 * 140px - 4px; width: 345px; height: 1px; background: #22396F; }
+                    Rectangle { x: 18px + root.layout-x / 1100 * 345px - 4px; y: 18px + (root.layout-y - root.date-gap) / 500 * 140px - 4px; width: 8px; height: 8px; border-radius: 4px; background: #FCF1D0; border-width: 1px; border-color: #FCF1D0; }
+                    Rectangle { x: 18px + root.layout-x / 1100 * 345px - 5px; y: 18px + root.layout-y / 500 * 140px - 5px; width: 10px; height: 10px; border-radius: 5px; background: #FCF1D0; border-width: 1px; border-color: #FCF1D0; }
+                    Text { x: 18px; y: 164px; text: "Date"; color: #FCF1D0; font-size: 9px; letter-spacing: 0.8px; }
+                    Text { x: 315px; y: 164px; text: "Time"; color: #FCF1D0; font-size: 9px; letter-spacing: 0.8px; horizontal-alignment: right; }
                 }
-                Text { x: 18px; y: 267px; text: "Space between date and time"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 333px; y: 265px; width: 48px; text: round(root.date-gap) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 18px; y: 267px; text: "Space between date and time"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 333px; y: 265px; width: 48px; text: round(root.date-gap) + " px"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 18px; y: 285px; width: 363px; height: 30px; minimum: 18; maximum: 56; value <=> root.date-gap; changed(value) => { root.date-gap-preview(value); } released(value) => { root.date-gap-commit(value); } }
-                Text { x: 18px; y: 326px; width: 365px; text: "Move the date closer to or further from the time."; color: #829087; font-size: 10px; wrap: word-wrap; }
-                Rectangle { x: 18px; y: 378px; width: 381px; height: 1px; background: #29372f; }
+                Text { x: 18px; y: 326px; width: 365px; text: "Move the date closer to or further from the time."; color: #B9C4DE; font-size: 10px; wrap: word-wrap; }
+                Rectangle { x: 18px; y: 378px; width: 381px; height: 1px; background: #22396F; }
                 Button { x: 18px; y: 400px; width: 116px; height: 34px; text: "Reset position"; clicked => { root.layout-reset(); } }
-                Text { x: 148px; y: 400px; width: 250px; height: 34px; text: "Your changes are saved automatically."; color: #718078; font-size: 10px; vertical-alignment: center; wrap: word-wrap; }
+                Text { x: 148px; y: 400px; width: 250px; height: 34px; text: "Your changes are saved automatically."; color: #AAB8D3; font-size: 10px; vertical-alignment: center; wrap: word-wrap; }
             }
-            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
         }
 
         if root.active-page == "effects": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
-            Text { x: 36px; y: 48px; text: "Effects"; color: #f0f4f0; font-size: 30px; font-weight: 600; }
-            Text { x: 36px; y: 91px; text: "Add a soft shadow or a gentle moving highlight."; color: #a0ada4; font-size: 13px; }
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
+            Text { x: 36px; y: 48px; text: "Effects"; color: #FCF1D0; font-size: 30px; font-weight: 600; }
+            Text { x: 36px; y: 91px; text: "Add a soft shadow or a gentle moving highlight."; color: #C6CDE0; font-size: 13px; }
 
             Rectangle {
                 x: 36px; y: 145px; width: 385px; height: 490px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 20px; y: 17px; text: "Shadow"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
-                Text { x: 20px; y: 40px; text: "One shadow is used for both the time and date."; color: #839188; font-size: 10px; }
-                Text { x: 20px; y: 79px; text: "Enable shadow"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 20px; y: 17px; text: "Shadow"; color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+                Text { x: 20px; y: 40px; text: "One shadow is used for both the time and date."; color: #B9C4DE; font-size: 10px; }
+                Text { x: 20px; y: 79px; text: "Enable shadow"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
                 OptionChip { x: 225px; y: 70px; width: 62px; label: "On"; selected: root.shadow-enabled; clicked => { if (!root.shadow-enabled) { root.shadow-enabled-toggled(); } } }
                 OptionChip { x: 294px; y: 70px; width: 70px; label: "Off"; selected: !root.shadow-enabled; clicked => { if (root.shadow-enabled) { root.shadow-enabled-toggled(); } } }
 
-                Text { x: 20px; y: 132px; text: "Strength"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 320px; y: 130px; width: 44px; text: round(root.shadow-opacity) + "%"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 20px; y: 132px; text: "Strength"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 130px; width: 44px; text: round(root.shadow-opacity) + "%"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 20px; y: 151px; width: 344px; height: 25px; minimum: 0; maximum: 100; value <=> root.shadow-opacity; changed(value) => { root.shadow-preview(value, root.shadow-blur, root.shadow-distance, root.shadow-angle); } released(value) => { root.shadow-commit(value, root.shadow-blur, root.shadow-distance, root.shadow-angle); } }
 
-                Text { x: 20px; y: 204px; text: "Softness"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 320px; y: 202px; width: 44px; text: round(root.shadow-blur) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 20px; y: 204px; text: "Softness"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 202px; width: 44px; text: round(root.shadow-blur) + " px"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 20px; y: 223px; width: 344px; height: 25px; minimum: 0; maximum: 40; value <=> root.shadow-blur; changed(value) => { root.shadow-preview(root.shadow-opacity, value, root.shadow-distance, root.shadow-angle); } released(value) => { root.shadow-commit(root.shadow-opacity, value, root.shadow-distance, root.shadow-angle); } }
 
-                Text { x: 20px; y: 276px; text: "Distance"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 320px; y: 274px; width: 44px; text: round(root.shadow-distance) + " px"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 20px; y: 276px; text: "Distance"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 274px; width: 44px; text: round(root.shadow-distance) + " px"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 20px; y: 295px; width: 344px; height: 25px; minimum: 0; maximum: 40; value <=> root.shadow-distance; changed(value) => { root.shadow-preview(root.shadow-opacity, root.shadow-blur, value, root.shadow-angle); } released(value) => { root.shadow-commit(root.shadow-opacity, root.shadow-blur, value, root.shadow-angle); } }
 
-                Text { x: 20px; y: 348px; text: "Direction"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 320px; y: 346px; width: 44px; text: round(root.shadow-angle) + "°"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 20px; y: 348px; text: "Direction"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 320px; y: 346px; width: 44px; text: round(root.shadow-angle) + "°"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 20px; y: 367px; width: 344px; height: 25px; minimum: 0; maximum: 360; value <=> root.shadow-angle; changed(value) => { root.shadow-preview(root.shadow-opacity, root.shadow-blur, root.shadow-distance, value); } released(value) => { root.shadow-commit(root.shadow-opacity, root.shadow-blur, root.shadow-distance, value); } }
 
-                Rectangle { x: 20px; y: 418px; width: 344px; height: 1px; background: #29372f; }
-                Text { x: 20px; y: 438px; width: 344px; text: "Increase strength for a darker shadow. Softness controls how blurred its edge looks."; color: #829087; font-size: 10px; wrap: word-wrap; }
+                Rectangle { x: 20px; y: 418px; width: 344px; height: 1px; background: #22396F; }
+                Text { x: 20px; y: 438px; width: 344px; text: "Increase strength for a darker shadow. Softness controls how blurred its edge looks."; color: #B9C4DE; font-size: 10px; wrap: word-wrap; }
             }
 
-            Rectangle { x: 430px; y: 145px; width: 1px; height: 490px; background: #29362e; }
+            Rectangle { x: 430px; y: 145px; width: 1px; height: 490px; background: #22396F; }
             Rectangle {
                 x: 439px; y: 145px; width: 382px; height: 230px;
                 background: transparent; border-width: 0px; border-color: transparent;
-                Text { x: 20px; y: 17px; text: "Moving highlight"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
-                Text { x: 20px; y: 40px; text: "A gentle light moves across the clock once a minute."; color: #839188; font-size: 10px; }
-                Text { x: 20px; y: 84px; text: "Enable automatically"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 20px; y: 17px; text: "Moving highlight"; color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.5px; }
+                Text { x: 20px; y: 40px; text: "A gentle light moves across the clock once a minute."; color: #B9C4DE; font-size: 10px; }
+                Text { x: 20px; y: 84px; text: "Enable automatically"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
                 OptionChip { x: 222px; y: 74px; width: 62px; label: "On"; selected: root.sweep-enabled; clicked => { if (!root.sweep-enabled) { root.sweep-enabled-toggled(); } } }
                 OptionChip { x: 291px; y: 74px; width: 70px; label: "Off"; selected: !root.sweep-enabled; clicked => { if (root.sweep-enabled) { root.sweep-enabled-toggled(); } } }
-                Text { x: 20px; y: 133px; text: "Highlight duration"; color: #aab7ae; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
-                Text { x: 310px; y: 131px; width: 51px; text: round(root.sweep-duration * 10) / 10 + " s"; color: #c3e8d1; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
+                Text { x: 20px; y: 133px; text: "Highlight duration"; color: #C6CDE0; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+                Text { x: 310px; y: 131px; width: 51px; text: round(root.sweep-duration * 10) / 10 + " s"; color: #FCF1D0; font-size: 10px; font-weight: 700; horizontal-alignment: right; }
                 Slider { x: 20px; y: 151px; width: 341px; height: 26px; minimum: 0.5; maximum: 4; value <=> root.sweep-duration; changed(value) => { root.sweep-duration-preview(value); } released(value) => { root.sweep-duration-commit(value); } }
-                Text { x: 20px; y: 191px; text: "The highlight runs each minute and when the skin is refreshed."; color: #829087; font-size: 10px; wrap: word-wrap; }
+                Text { x: 20px; y: 191px; text: "The highlight runs each minute and when the skin is refreshed."; color: #B9C4DE; font-size: 10px; wrap: word-wrap; }
             }
 
-            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
         }
 
         if root.active-page == "presets": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
-            Text { x: 36px; y: 48px; text: "Styles"; color: #f0f4f0; font-size: 30px; font-weight: 600; }
-            Text { x: 36px; y: 91px; text: "Pick a starting look. You can fine-tune it any time."; color: #a0ada4; font-size: 13px; }
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
+            Text { x: 36px; y: 48px; text: "Styles"; color: #FCF1D0; font-size: 30px; font-weight: 600; }
+            Text { x: 36px; y: 91px; text: "Pick a starting look. You can fine-tune it any time."; color: #C6CDE0; font-size: 13px; }
 
-            Rectangle { x: 36px; y: 242px; width: parent.width - 72px; height: 1px; background: #29362e; }
-            Rectangle { x: 36px; y: 350px; width: parent.width - 72px; height: 1px; background: #29362e; }
-            Rectangle { x: 36px; y: 458px; width: parent.width - 72px; height: 1px; background: #29362e; }
+            Rectangle { x: 36px; y: 242px; width: parent.width - 72px; height: 1px; background: #22396F; }
+            Rectangle { x: 36px; y: 350px; width: parent.width - 72px; height: 1px; background: #22396F; }
+            Rectangle { x: 36px; y: 458px; width: parent.width - 72px; height: 1px; background: #22396F; }
 
-            Rectangle { x: 40px; y: 166px; width: 3px; height: 48px; background: root.active-glass-preset == "Crystal" ? #9bd8f2 : transparent; }
+            Rectangle { x: 40px; y: 166px; width: 3px; height: 48px; background: root.active-glass-preset == "Crystal" ? #FCF1D0 : transparent; }
             Rectangle { x: 56px; y: 169px; width: 40px; height: 40px; border-radius: 10px; background: #B9E8FF; border-width: 1px; border-color: #e2f7ff; }
-            Text { x: 116px; y: 151px; text: "Crystal"; color: #edf4ef; font-size: 16px; font-weight: 600; }
-            Text { x: 116px; y: 176px; text: "Clear and cool"; color: #a0ada4; font-size: 11px; }
-            Text { x: 116px; y: 199px; text: "Blur 34%   ·   Shine 85%   ·   Warmth 62%"; color: #7f9085; font-size: 10px; }
-            Text { x: 630px; y: 179px; text: "#B9E8FF"; color: #dce7df; font-size: 12px; }
+            Text { x: 116px; y: 151px; text: "Crystal"; color: #FCF1D0; font-size: 16px; font-weight: 600; }
+            Text { x: 116px; y: 176px; text: "Clear and cool"; color: #C6CDE0; font-size: 11px; }
+            Text { x: 116px; y: 199px; text: "Blur 34%   ·   Shine 85%   ·   Warmth 62%"; color: #AAB8D3; font-size: 10px; }
+            Text { x: 630px; y: 179px; text: "#B9E8FF"; color: #FCF1D0; font-size: 12px; }
             OptionChip { x: parent.width - 142px; y: 174px; width: 104px; label: root.active-glass-preset == "Crystal" ? "Current" : "Use this"; selected: root.active-glass-preset == "Crystal"; clicked => { root.glass-preset-selected("crystal"); } }
 
-            Rectangle { x: 40px; y: 274px; width: 3px; height: 48px; background: root.active-glass-preset == "Frosted" ? #d6e9f4 : transparent; }
+            Rectangle { x: 40px; y: 274px; width: 3px; height: 48px; background: root.active-glass-preset == "Frosted" ? #FCF1D0 : transparent; }
             Rectangle { x: 56px; y: 277px; width: 40px; height: 40px; border-radius: 10px; background: #E6F4FF; border-width: 1px; border-color: #FFFFFF; }
-            Text { x: 116px; y: 259px; text: "Frosted"; color: #edf4ef; font-size: 16px; font-weight: 600; }
-            Text { x: 116px; y: 284px; text: "Soft and matte"; color: #a0ada4; font-size: 11px; }
-            Text { x: 116px; y: 307px; text: "Blur 78%   ·   Shine 60%   ·   Warmth 20%"; color: #7f9085; font-size: 10px; }
-            Text { x: 630px; y: 287px; text: "#E6F4FF"; color: #dce7df; font-size: 12px; }
+            Text { x: 116px; y: 259px; text: "Frosted"; color: #FCF1D0; font-size: 16px; font-weight: 600; }
+            Text { x: 116px; y: 284px; text: "Soft and matte"; color: #C6CDE0; font-size: 11px; }
+            Text { x: 116px; y: 307px; text: "Blur 78%   ·   Shine 60%   ·   Warmth 20%"; color: #AAB8D3; font-size: 10px; }
+            Text { x: 630px; y: 287px; text: "#E6F4FF"; color: #FCF1D0; font-size: 12px; }
             OptionChip { x: parent.width - 142px; y: 282px; width: 104px; label: root.active-glass-preset == "Frosted" ? "Current" : "Use this"; selected: root.active-glass-preset == "Frosted"; clicked => { root.glass-preset-selected("frosted"); } }
 
-            Rectangle { x: 40px; y: 382px; width: 3px; height: 48px; background: root.active-glass-preset == "Solar" ? #e6c08b : transparent; }
+            Rectangle { x: 40px; y: 382px; width: 3px; height: 48px; background: root.active-glass-preset == "Solar" ? #FCF1D0 : transparent; }
             Rectangle { x: 56px; y: 385px; width: 40px; height: 40px; border-radius: 10px; background: #FFE6B8; border-width: 1px; border-color: #FFF4DC; }
-            Text { x: 116px; y: 367px; text: "Solar"; color: #edf4ef; font-size: 16px; font-weight: 600; }
-            Text { x: 116px; y: 392px; text: "Warm and bright"; color: #a0ada4; font-size: 11px; }
-            Text { x: 116px; y: 415px; text: "Blur 42%   ·   Shine 88%   ·   Warmth 92%"; color: #7f9085; font-size: 10px; }
-            Text { x: 630px; y: 395px; text: "#FFE6B8"; color: #dce7df; font-size: 12px; }
+            Text { x: 116px; y: 367px; text: "Solar"; color: #FCF1D0; font-size: 16px; font-weight: 600; }
+            Text { x: 116px; y: 392px; text: "Warm and bright"; color: #C6CDE0; font-size: 11px; }
+            Text { x: 116px; y: 415px; text: "Blur 42%   ·   Shine 88%   ·   Warmth 92%"; color: #AAB8D3; font-size: 10px; }
+            Text { x: 630px; y: 395px; text: "#FFE6B8"; color: #FCF1D0; font-size: 12px; }
             OptionChip { x: parent.width - 142px; y: 390px; width: 104px; label: root.active-glass-preset == "Solar" ? "Current" : "Use this"; selected: root.active-glass-preset == "Solar"; clicked => { root.glass-preset-selected("solar"); } }
 
-            Rectangle { x: 40px; y: 490px; width: 3px; height: 48px; background: root.active-glass-preset == "Pure" ? #cdd9d1 : transparent; }
+            Rectangle { x: 40px; y: 490px; width: 3px; height: 48px; background: root.active-glass-preset == "Pure" ? #FCF1D0 : transparent; }
             Rectangle { x: 56px; y: 493px; width: 40px; height: 40px; border-radius: 10px; background: #FFFFFF; border-width: 1px; border-color: #dfe8e1; }
-            Text { x: 116px; y: 475px; text: "Pure"; color: #edf4ef; font-size: 16px; font-weight: 600; }
-            Text { x: 116px; y: 500px; text: "Clean and neutral"; color: #a0ada4; font-size: 11px; }
-            Text { x: 116px; y: 523px; text: "Blur 52%   ·   Shine 95%   ·   Warmth 0%"; color: #7f9085; font-size: 10px; }
-            Text { x: 630px; y: 503px; text: "#FFFFFF"; color: #dce7df; font-size: 12px; }
+            Text { x: 116px; y: 475px; text: "Pure"; color: #FCF1D0; font-size: 16px; font-weight: 600; }
+            Text { x: 116px; y: 500px; text: "Clean and neutral"; color: #C6CDE0; font-size: 11px; }
+            Text { x: 116px; y: 523px; text: "Blur 52%   ·   Shine 95%   ·   Warmth 0%"; color: #AAB8D3; font-size: 10px; }
+            Text { x: 630px; y: 503px; text: "#FFFFFF"; color: #FCF1D0; font-size: 12px; }
             OptionChip { x: parent.width - 142px; y: 498px; width: 104px; label: root.active-glass-preset == "Pure" ? "Current" : "Use this"; selected: root.active-glass-preset == "Pure"; clicked => { root.glass-preset-selected("pure"); } }
 
-            Text { x: 40px; y: 584px; width: parent.width - 80px; text: "A style changes the glass colour and finish only. Your fonts, position and effects stay as they are."; color: #849189; font-size: 11px; wrap: word-wrap; }
-            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Text { x: 40px; y: 584px; width: parent.width - 80px; text: "A style changes the glass colour and finish only. Your fonts, position and effects stay as they are."; color: #B9C4DE; font-size: 11px; wrap: word-wrap; }
+            Text { x: 36px; y: root.height - 16px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
         }
 
         if root.active-page != "overview" && root.active-page != "appearance" && root.active-page != "typography" && root.active-page != "layout" && root.active-page != "effects" && root.active-page != "presets": Rectangle {
-            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #0e1510;
-            Text { x: 36px; y: 30px; text: "ORRUNE STUDIO  /  WORKSPACE"; color: #809087; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
-            Text { x: 36px; y: 53px; text: root.active-page; color: #f0f4f0; font-size: 31px; font-weight: 600; }
+            x: 220px; y: 0px; width: root.width - 220px; height: 100%; background: #010736;
+            Text { x: 36px; y: 30px; text: "ORRUNE STUDIO  /  WORKSPACE"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1.8px; }
+            Text { x: 36px; y: 53px; text: root.active-page; color: #FCF1D0; font-size: 31px; font-weight: 600; }
             Rectangle {
                 x: 36px; y: 145px; width: parent.width - 72px; height: 250px; border-radius: 18px;
-                background: #141d18; border-width: 1px; border-color: #29372f;
-                Text { x: 28px; y: 30px; text: "THIS WORKSPACE IS NEXT IN THE BUILD"; color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
+                background: #0D1C42; border-width: 1px; border-color: #22396F;
+                Text { x: 28px; y: 30px; text: "THIS WORKSPACE IS NEXT IN THE BUILD"; color: #FCF1D0; font-size: 11px; font-weight: 700; letter-spacing: 1.4px; }
                 Text {
                     x: 28px; y: 68px; width: 700px;
                     text: "This section is not available yet.";
-                    color: #9aa79f; font-size: 13px; wrap: word-wrap;
+                    color: #B9C4DE; font-size: 13px; wrap: word-wrap;
                 }
             }
-            Text { x: 36px; y: root.height - 96px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
+            Text { x: 36px; y: root.height - 96px; text: root.footer-status; color: #B9C4DE; font-size: 10px; }
         }
     }
 }
 
 export component AboutDialog inherits Window {
     title: "About Orrune Studio";
-    width: 440px; height: 270px; background: #101714;
+    width: 440px; height: 270px; background: #010736;
     Rectangle {
-        width: 100%; height: 100%; background: #101714;
-        border-width: 1px; border-color: #29372f; border-radius: 16px;
-        Text { x: 28px; y: 24px; text: "ORRUNE STUDIO"; color: #edf4ef; font-size: 21px; font-weight: 700; letter-spacing: 2px; }
-        Text { x: 28px; y: 58px; text: "A lightweight control studio for your Rainmeter clock."; color: #a4b1a8; font-size: 12px; }
-        Text { x: 28px; y: 105px; text: "Made with Slint"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
+        width: 100%; height: 100%; background: #010736;
+        border-width: 1px; border-color: #22396F; border-radius: 16px;
+        Text { x: 28px; y: 24px; text: "ORRUNE STUDIO"; color: #FCF1D0; font-size: 21px; font-weight: 700; letter-spacing: 2px; }
+        Text { x: 28px; y: 58px; text: "A lightweight control studio for your Rainmeter clock."; color: #C6CDE0; font-size: 12px; }
+        Text { x: 28px; y: 105px; text: "Made with Slint"; color: #B9C4DE; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
         AboutSlint { x: 28px; y: 130px; width: 180px; height: 54px; }
-        Text { x: 28px; y: 218px; text: "Clock settings"; color: #718078; font-size: 10px; }
+        Text { x: 28px; y: 218px; text: "Clock settings"; color: #AAB8D3; font-size: 10px; }
     }
 }

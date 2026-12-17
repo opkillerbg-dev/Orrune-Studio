@@ -6,9 +6,9 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 11 — Simpler Studio interface**
+**Phase 12 — Midnight navy and warm cream theme**
 
-The Studio now uses a simpler settings layout with fewer boxed panels, clearer everyday labels, and one main clock preview. Controls are grouped into open sections instead of dozens of separate cards. The window remains resizable from its edges, with a protected 1040 × 720 minimum. The application recognizes Orrune skins using the new `Clock.ini` entry point and continues to support previous `Orrune.ini` and legacy `Stretched Clock.ini` installations. The workspaces are Home, Appearance, Text, Position, Effects, and Styles.
+The Studio combines the simpler Phase 11 settings layout with a new Midnight Navy palette: `#010736`, `#0D1C42`, `#22396F`, and Warm Cream `#FCF1D0`. Muted blue-cream text keeps secondary labels readable, while the clock preview and selectable material swatches retain their own colours. Controls remain grouped into open sections instead of dozens of separate cards. The window remains resizable from its edges, with a protected 1040 × 720 minimum. The application recognizes Orrune skins using the new `Clock.ini` entry point and continues to support previous `Orrune.ini` and legacy `Stretched Clock.ini` installations. The workspaces are Home, Appearance, Text, Position, Effects, and Styles.
 
 ### Home
 - Rainmeter connection status.
