@@ -108,9 +108,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     ui.set_clock_size(settings.clock_size);
     ui.set_preview_color(slint::Color::from_rgb_u8(settings.glass_rgb.0, settings.glass_rgb.1, settings.glass_rgb.2));
     ui.set_preview_clock_color(slint::Color::from_rgb_u8(255, 255, 255));
-    ui.set_preview_date_color(slint::Color::from_rgb_u8(
-        settings.date_rgb.0, settings.date_rgb.1, settings.date_rgb.2,
-    ));
+    update_date_color_ui(&ui, settings.date_rgb);
     refresh_clock_preview(&ui);
     ui.set_glass_clarity(f32::from(settings.glass_clarity));
     ui.set_glass_gloss(f32::from(settings.glass_gloss));
@@ -724,6 +722,40 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 ui.set_date_case(date_case.into());
                 refresh_clock_preview(&ui);
             }
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_color_hex_apply(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let raw = ui.get_date_color_hex();
+            let Some(rgb) = parse_hex_color(raw.as_str()) else {
+                ui.set_footer_status("Enter a valid date HEX colour, for example #FFF9EF.".into());
+                return;
+            };
+            apply_date_color(&bridge, &skin, rgb, &ui_weak);
+        });
+    }
+
+    {
+        let bridge = bridge.clone();
+        let skin = skin.clone();
+        let ui_weak = ui.as_weak();
+        ui.on_date_color_rgb_apply(move || {
+            let Some(ui) = ui_weak.upgrade() else { return };
+            let parsed = (
+                ui.get_date_color_r_text().trim().parse::<u8>(),
+                ui.get_date_color_g_text().trim().parse::<u8>(),
+                ui.get_date_color_b_text().trim().parse::<u8>(),
+            );
+            let (Ok(red), Ok(green), Ok(blue)) = parsed else {
+                ui.set_footer_status("Date RGB channels must be whole numbers from 0 to 255.".into());
+                return;
+            };
+            apply_date_color(&bridge, &skin, (red, green, blue), &ui_weak);
         });
     }
 
@@ -1392,6 +1424,48 @@ fn rgb_to_hsv(rgb: (u8, u8, u8)) -> HsvColor {
     }
 }
 
+fn update_date_color_ui(ui: &MainWindow, rgb: (u8, u8, u8)) {
+    ui.set_date_color_hex(format_hex(rgb).into());
+    ui.set_date_color_r_text(rgb.0.to_string().into());
+    ui.set_date_color_g_text(rgb.1.to_string().into());
+    ui.set_date_color_b_text(rgb.2.to_string().into());
+    ui.set_preview_date_color(slint::Color::from_rgb_u8(rgb.0, rgb.1, rgb.2));
+}
+
+fn date_color_setting_updates(rgb: (u8, u8, u8)) -> Vec<(String, String)> {
+    // Rainmeter FontColor uses R,G,B,A; preserve the established date alpha at 220.
+    vec![
+        ("DateColor".to_string(), format!("{},{},{},220", rgb.0, rgb.1, rgb.2)),
+        ("DateColorR".to_string(), rgb.0.to_string()),
+        ("DateColorG".to_string(), rgb.1.to_string()),
+        ("DateColorB".to_string(), rgb.2.to_string()),
+    ]
+}
+
+fn apply_date_color(
+    bridge: &Rc<RefCell<bridge::RainmeterBridge>>,
+    skin: &Option<config::SkinConfig>,
+    rgb: (u8, u8, u8),
+    ui_weak: &slint::Weak<MainWindow>,
+) {
+    let updates = date_color_setting_updates(rgb);
+    let persist_result = skin
+        .as_ref()
+        .ok_or_else(|| "Orrune skin folder was not found.".to_string())
+        .and_then(|skin| skin.persist_values(&updates).map_err(|error| error.to_string()));
+    // Only MeterDate is refreshed. GlassHex/R/G/B and MeterClock remain untouched.
+    let preview_result = bridge.borrow().preview_variables(&updates, &["MeterDate"]);
+    if let Some(ui) = ui_weak.upgrade() {
+        update_date_color_ui(&ui, rgb);
+        match (persist_result, preview_result) {
+            (Ok(()), Ok(())) => ui.set_footer_status(format!("Date colour applied · {} · saved independently", format_hex(rgb)).into()),
+            (Err(error), Ok(())) => ui.set_footer_status(format!("Date colour previewed; save failed: {error}").into()),
+            (Ok(()), Err(error)) => ui.set_footer_status(format!("Date colour saved; Rainmeter update failed: {error}").into()),
+            (Err(save_error), Err(preview_error)) => ui.set_footer_status(format!("Date colour save failed: {save_error} · Rainmeter update failed: {preview_error}").into()),
+        }
+    }
+}
+
 fn update_color_ui(ui: &MainWindow, hsv: HsvColor) {
     let rgb = hsv_to_rgb(hsv);
     ui.set_color_hex(format_hex(rgb).into());
@@ -1528,5 +1602,23 @@ mod glass_preset_tests {
     #[test]
     fn unknown_glass_preset_is_rejected() {
         assert!(glass_preset("unknown").is_none());
+    }
+}
+
+
+#[cfg(test)]
+mod date_colour_tests {
+    use super::*;
+
+    #[test]
+    fn date_colour_updates_only_the_independent_date_variables() {
+        let updates = date_color_setting_updates((12, 34, 56));
+        assert_eq!(updates.len(), 4);
+        assert_eq!(updates[0], ("DateColor".to_string(), "12,34,56,220".to_string()));
+        assert_eq!(updates[1], ("DateColorR".to_string(), "12".to_string()));
+        assert_eq!(updates[2], ("DateColorG".to_string(), "34".to_string()));
+        assert_eq!(updates[3], ("DateColorB".to_string(), "56".to_string()));
+        assert!(updates.iter().all(|(key, _)| key.starts_with("DateColor")));
+        assert!(!updates.iter().any(|(key, _)| key.starts_with("Glass")));
     }
 }

@@ -6,7 +6,7 @@ Orrune Studio is an on-demand Windows settings application for the Orrune Rainme
 
 ## Project status
 
-**Phase 08 — Presets gallery and material controls**
+**Phase 09 — Independent date-colour editing**
 
 The application recognizes Orrune skins using the new `Clock.ini` entry point. Existing installations using the previous `Orrune.ini` or legacy `Stretched Clock.ini` names remain supported automatically. The current workspaces include Overview, Appearance, Typography, Layout, Effects, and Presets.
 
@@ -28,6 +28,8 @@ The application recognizes Orrune skins using the new `Clock.ini` entry point. E
 - Independent clock/date font, weight, size, and tracking controls in the Studio UI.
 - Time/date formatting and date visibility controls.
 - A per-family weight selector based on actual font faces.
+- Independent date-colour editor with HEX and numeric RGB input.
+- Date colour is saved separately from the glass tint and changes only the Rainmeter date meter.
 
 ### Layout
 - Left, center, and right clock alignment, with matching date alignment.
@@ -77,18 +79,19 @@ The supplied Orrune skin source currently consumes these variables:
 |---|---|
 | Clock/date basics | ClockFont, ClockSize, DateFont, DateSize, TimeFormat, DateFormat, DateCase, ShowDate, UpdateRate |
 | Typography styling | ClockFontWeight, DateFontWeight, ClockCharacterSpacing, DateCharacterSpacing |
+| Independent date colour | DateColor, DateColorR, DateColorG, DateColorB |
 | Layout | LayoutX, LayoutY, LayoutAlignment, DateGap |
 | Effects | ShadowEnabled, ShadowOpacity, ShadowBlur, ShadowDistance, ShadowAngle, SweepEnabled, SweepDuration |
 | Glass renderer | GlassHex, GlassR, GlassG, GlassB, GlassClarity, GlassGloss, GlassWarmth, LightAngle, SheenPower |
 | Depth | DepthShadow |
 
-The supplied Orrune skin consumes the Studio controls for typography, layout, and the new Effects settings. ShadowEnabled, ShadowOpacity, ShadowBlur, ShadowDistance, and ShadowAngle are read by LiquidGlass.lua and applied to both clock and date meters. SweepEnabled and SweepDuration control the optional minute light sweep. Independent date colour remains a separate pending integration item; it must not be treated as applied to the desktop clock. The legacy Rainmeter Settings panel remains available as a fallback while the Studio-to-skin migration is validated on Windows.
+The supplied Orrune skin consumes the Studio controls for typography, layout, Effects, material presets, and independent date colour. DateColor is the date meter FontColor in Rainmeter RGBA form (the app keeps the existing alpha at 220); DateColorR, DateColorG, and DateColorB provide persistent RGB readback for Studio. Studio refreshes only MeterDate when this colour changes. GlassHex/GlassR/G/B remain the separate glass material tint and do not affect the date text. The legacy Rainmeter Settings panel remains available as a fallback while Studio-to-skin migration is validated on Windows.
 
 The main skin still opens its original Settings panel when the clock is clicked. That panel and its Lua logic are intentionally retained as a rollback path. Do not remove or disconnect it until Studio can control every supported setting, restore saved values correctly, and pass Windows/Rainmeter testing.
 
 ## Live preview and persistence
 
-Overview and Typography share the same clock-face preview. Layout uses a proportional 1100 × 500 canvas map. Effects update the actual Rainmeter meters and Lua engine live; Presets apply the four curated material recipes to the real skin. Rainmeter remains the authoritative renderer for shadow, light and glass behaviour.
+Overview and Typography share the same clock-face preview. The Typography preview now reflects its independently selected date colour. Layout uses a proportional 1100 × 500 canvas map. Effects update the actual Rainmeter meters and Lua engine live; Presets apply the four curated material recipes to the real skin. Rainmeter remains the authoritative renderer for shadow, light, glass and date text.
 
 Committed settings are written to the selected skin's Variables.inc. Before each write batch, Studio creates a Variables.inc.orrune-backup recovery copy beside the file. Live edits are sent through Rainmeter's window-message command interface.
 
@@ -110,13 +113,14 @@ GitHub Actions builds OrruneStudio.exe on windows-latest and uploads it as the O
 2. Start Rainmeter, then open OrruneStudio.exe.
 3. On Overview, confirm Orrune is discovered. Use Browse to select the Orrune root and restart the app; use Auto Detect to restore automatic discovery.
 4. Confirm clock size, font families and weights, date size and format/case, clock/date letter spacing, date visibility, and glass controls update the actual skin.
-5. In Layout, test Left/Center/Right, Top/Middle/Bottom, both fine-position sliders, and the date-gap slider. Confirm both clock and date move as expected.
-6. In Effects, test shadows on/off, opacity, blur, distance, direction, minute sweep on/off, and sweep duration. Confirm changes apply to the live skin.
-7. In Presets, apply Crystal, Frosted, Solar, and Pure one by one. Confirm the active card updates, the live tint/material changes, and the seven material variables are persisted.
-8. Change one Appearance colour or glass slider and confirm the preset indicator returns to Custom. Confirm typography, layout, shadow and sweep values are not overwritten by a material preset.
-9. Close Studio, reload Rainmeter, and confirm all committed typography, layout, appearance, effects, and material settings remain.
-10. Confirm Variables.inc.orrune-backup exists beside Variables.inc.
-11. Repeat discovery with a previous Orrune.ini installation and a legacy StretchedClock installation to verify filename compatibility.
+5. In Typography, apply a date HEX colour and an RGB colour. Confirm the date changes while the clock and glass tint stay unchanged. Verify the date colour is restored after restarting Studio and reloading Rainmeter.
+6. In Layout, test Left/Center/Right, Top/Middle/Bottom, both fine-position sliders, and the date-gap slider. Confirm both clock and date move as expected.
+7. In Effects, test shadows on/off, opacity, blur, distance, direction, minute sweep on/off, and sweep duration. Confirm changes apply to the live skin.
+8. In Presets, apply Crystal, Frosted, Solar, and Pure one by one. Confirm the active card updates, the live tint/material changes, and the seven material variables are persisted.
+9. Change one Appearance colour or glass slider and confirm the preset indicator returns to Custom. Confirm typography, layout, shadow and sweep values are not overwritten by a material preset.
+10. Close Studio, reload Rainmeter, and confirm all committed typography, date colour, layout, appearance, effects, and material settings remain.
+11. Confirm Variables.inc.orrune-backup exists beside Variables.inc.
+12. Repeat discovery with a previous Orrune.ini installation and a legacy StretchedClock installation to verify filename compatibility.
 
 Keep the existing Rainmeter backup and Settings panel intact throughout migration.
 
@@ -125,7 +129,7 @@ Keep the existing Rainmeter backup and Settings panel intact throughout migratio
 - The Rainmeter bridge is Windows-only.
 - The native preview approximates Rainmeter typography and effects.
 - Full canvas resizing, independent date placement, and broader material/layout editing remain planned work.
-- Independent date colour still needs a complete Studio-to-skin binding and persistence path.
+
 - Actual Windows/Rainmeter interaction and resource use must be tested on Windows.
 - The legacy Rainmeter Settings panel is still required as a fallback until the Studio replacement is accepted.
 
@@ -148,3 +152,4 @@ The About / Credits button opens an About window containing Slint's official Abo
 - 0.6.0 — Layout editor with persisted alignment, placement, fine positioning, and date spacing.
 - 0.7.0 — Effects editor with shadow depth, opacity, direction, optional minute sweep, and Clock.ini as the first-time install entry point.
 - 0.8.0 — Presets gallery matching the four legacy material presets with active-state detection, live application, and persistent Glass* variable updates.
+- 0.9.0 — Independent date colour with HEX/RGB inputs, live date-meter-only refresh, and persistent DateColor variables.

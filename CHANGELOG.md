@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.9.0 — Independent date-colour editor
+
+- Added HEX and numeric RGB date-colour inputs to Typography.
+- Bound the actual Rainmeter date meter to the persisted DateColor RGBA variable.
+- Persisted DateColorR, DateColorG, and DateColorB for reliable startup readback.
+- Date colour changes refresh MeterDate only and do not modify the glass tint or clock text colour.
+- Added regression coverage for default date colour and independence from GlassR/G/B.
+
 ## 0.8.0 — Presets gallery and material application
 
 - Replaced the Presets workspace placeholder with a four-card material gallery: Crystal, Frosted, Solar, and Pure.

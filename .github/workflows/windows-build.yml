@@ -45,7 +45,7 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item target/x86_64-pc-windows-msvc/release/orrune-studio.exe dist/OrruneStudio.exe
           @'
-          Orrune Studio - Phase 08 (v0.8.0)
+          Orrune Studio - Phase 09 (v0.9.0)
 
           Requirements:
           - Windows 10/11 x64
@@ -71,6 +71,7 @@ jobs:
           Layout controls: horizontal alignment, vertical placement, X/Y position and date gap.
           Effects controls: shadow opacity/softness/direction and optional minute light sweep.
           Presets: Crystal, Frosted, Solar, and Pure material presets.
+          Typography: independent date colour through HEX or RGB input.
           The updated Orrune skin package must be installed for these controls to affect Rainmeter.
           '@ | Set-Content dist/README-FIRST.txt
 

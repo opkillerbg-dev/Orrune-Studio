@@ -135,6 +135,10 @@ export component MainWindow inherits Window {
     in-out property <color> preview-color: #B9E8FF;
     in-out property <color> preview-clock-color: #FFFFFF;
     in-out property <color> preview-date-color: #FFF9EF;
+    in-out property <string> date-color-hex: "#FFF9EF";
+    in-out property <string> date-color-r-text: "255";
+    in-out property <string> date-color-g-text: "249";
+    in-out property <string> date-color-b-text: "239";
     in-out property <string> preview-time: "12:45";
     in-out property <string> preview-date: "THURSDAY, DECEMBER 17";
     in-out property <string> connection-status: "Checking Rainmeter…";
@@ -198,6 +202,8 @@ export component MainWindow inherits Window {
     callback time-format-selected(string);
     callback date-format-selected(string);
     callback date-case-selected(string);
+    callback date-color-hex-apply();
+    callback date-color-rgb-apply();
     callback toggle-show-date();
     callback layout-alignment-selected(string);
     callback layout-vertical-selected(string);
@@ -250,7 +256,7 @@ export component MainWindow inherits Window {
             NavItem { x: 14px; y: 382px; width: 192px; label: "Presets"; page-id: "presets"; active-page: root.active-page; selected(page) => { root.page-selected(page); } }
             Rectangle { x: 22px; y: parent.height - 76px; width: 176px; height: 1px; background: #25312b; }
             Text { x: 25px; y: parent.height - 56px; text: "ORRUNE STUDIO"; color: #86938b; font-size: 10px; letter-spacing: 1px; }
-            Text { x: 25px; y: parent.height - 37px; text: "Phase 08 · Presets gallery"; color: #5f6b64; font-size: 10px; }
+            Text { x: 25px; y: parent.height - 37px; text: "Phase 09 · Date colour"; color: #5f6b64; font-size: 10px; }
         }
 
         if root.active-page == "overview": Rectangle {
@@ -312,7 +318,7 @@ export component MainWindow inherits Window {
                 Button { x: 665px; y: 43px; width: 100px; height: 36px; text: "Reconnect"; clicked => { root.reconnect(); } }
             }
             Rectangle { x: 36px; y: 599px; width: 785px; height: 1px; background: #25312b; }
-            Text { x: 36px; y: 620px; text: "ORRUNE STUDIO  ·  PHASE 08"; color: #718078; font-size: 9px; letter-spacing: 1.4px; }
+            Text { x: 36px; y: 620px; text: "ORRUNE STUDIO  ·  PHASE 09"; color: #718078; font-size: 9px; letter-spacing: 1.4px; }
             Text { x: 36px; y: 644px; text: root.footer-status; color: #9aa79f; font-size: 10px; }
             Button { x: 698px; y: 623px; width: 123px; height: 33px; text: "About / Credits"; clicked => { root.about-slint(); } }
         }
@@ -533,7 +539,7 @@ export component MainWindow inherits Window {
                 border-radius: 18px; background: #141d18;
                 border-width: 1px; border-color: #29372f;
                 Text {
-                    x: 20px; y: 13px; text: "TIME & DATE FORMATTING";
+                    x: 20px; y: 13px; text: "FORMATTING & DATE COLOUR";
                     color: #dce7df; font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
                 }
                 Text { x: 20px; y: 42px; text: "TIME"; color: #819087; font-size: 8px; font-weight: 700; letter-spacing: 1px; }
@@ -553,8 +559,21 @@ export component MainWindow inherits Window {
                 OptionChip { x: 274px; y: 111px; width: 88px; label: "PROPER"; selected: root.date-case == "Proper"; clicked => { root.date-case-selected("Proper"); } }
                 OptionChip { x: 368px; y: 111px; width: 88px; label: "LOWER"; selected: root.date-case == "Lower"; clicked => { root.date-case-selected("Lower"); } }
 
+                Text { x: 530px; y: 13px; text: "DATE COLOUR"; color: #dce7df; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
+                LineEdit {
+                    x: 530px; y: 35px; width: 122px; height: 29px;
+                    text <=> root.date-color-hex;
+                    placeholder-text: "#FFF9EF";
+                }
+                Button { x: 660px; y: 35px; width: 102px; height: 29px; text: "Apply HEX"; clicked => { root.date-color-hex-apply(); } }
+                LineEdit { x: 530px; y: 73px; width: 52px; height: 27px; text <=> root.date-color-r-text; placeholder-text: "R"; }
+                LineEdit { x: 588px; y: 73px; width: 52px; height: 27px; text <=> root.date-color-g-text; placeholder-text: "G"; }
+                LineEdit { x: 646px; y: 73px; width: 52px; height: 27px; text <=> root.date-color-b-text; placeholder-text: "B"; }
+                Button { x: 706px; y: 73px; width: 56px; height: 27px; text: "RGB"; clicked => { root.date-color-rgb-apply(); } }
+                Rectangle { x: 530px; y: 110px; width: 42px; height: 24px; border-radius: 6px; background: root.preview-date-color; border-width: 1px; border-color: #64766b; }
+                Text { x: 580px; y: 110px; width: 38px; height: 24px; text: "LIVE"; color: #9aa79f; font-size: 8px; vertical-alignment: center; }
                 OptionChip {
-                    x: 624px; y: 111px; width: 138px; height: 30px;
+                    x: 624px; y: 107px; width: 138px; height: 30px;
                     label: root.show-date ? "DATE ON" : "DATE OFF";
                     selected: root.show-date;
                     clicked => { root.toggle-show-date(); }
@@ -800,6 +819,6 @@ export component AboutDialog inherits Window {
         Text { x: 28px; y: 58px; text: "A lightweight control studio for your Rainmeter clock."; color: #a4b1a8; font-size: 12px; }
         Text { x: 28px; y: 105px; text: "Made with Slint"; color: #91a096; font-size: 10px; font-weight: 700; letter-spacing: 1px; }
         AboutSlint { x: 28px; y: 130px; width: 180px; height: 54px; }
-        Text { x: 28px; y: 218px; text: "Phase 08 · Presets"; color: #718078; font-size: 10px; }
+        Text { x: 28px; y: 218px; text: "Phase 09 · Date colour"; color: #718078; font-size: 10px; }
     }
 }

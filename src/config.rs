@@ -401,6 +401,16 @@ mod tests {
     }
 
     #[test]
+    fn persists_rgba_date_color_without_changing_glass_tint() {
+        let input = "[Variables]\nGlassR=185\nGlassG=232\nGlassB=255\nDateColor=255,249,239,220\n";
+        let output = update_ini_key(input, "Variables", "DateColor", "12,34,56,220");
+        assert!(output.contains("DateColor=12,34,56,220"));
+        assert!(output.contains("GlassR=185"));
+        assert!(output.contains("GlassG=232"));
+        assert!(output.contains("GlassB=255"));
+    }
+
+    #[test]
     fn validates_selected_orrune_root_with_clock_ini() {
         use std::time::{SystemTime, UNIX_EPOCH};
         let unique = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
@@ -491,6 +501,7 @@ mod tests {
         assert_eq!(defaults.layout_y, 68);
         assert_eq!(defaults.layout_alignment, "Center");
         assert_eq!(defaults.date_gap, 26);
+        assert_eq!(defaults.date_rgb, (255, 249, 239));
         assert!(defaults.shadow_enabled);
         assert_eq!(defaults.shadow_opacity, 100);
         assert_eq!(defaults.shadow_blur, 20);
@@ -516,8 +527,13 @@ mod tests {
         assert!(!clamped.sweep_enabled);
         assert_eq!(clamped.sweep_duration, 4.0);
 
-        fs::write(&variables, "[Variables]\nLayoutAlignment=Diagonal\nShadowAngle=-1\nSweepDuration=0.1\n").unwrap();
+        fs::write(
+            &variables,
+            "[Variables]\nGlassR=12\nGlassG=34\nGlassB=56\nDateColorR=210\nDateColorG=180\nDateColorB=140\nLayoutAlignment=Diagonal\nShadowAngle=-1\nSweepDuration=0.1\n",
+        ).unwrap();
         let recovered = skin.read_settings();
+        assert_eq!(recovered.glass_rgb, (12, 34, 56));
+        assert_eq!(recovered.date_rgb, (210, 180, 140));
         assert_eq!(recovered.layout_alignment, "Center");
         assert_eq!(recovered.shadow_angle, 0);
         assert_eq!(recovered.sweep_duration, 0.5);
