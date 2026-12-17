@@ -23,7 +23,7 @@ Orrune Studio searches for the new Orrune folder first across common Rainmeter l
 
 The current main INI and Lua engine consume these settings:
 
-- Clock and date basics: ClockFont, ClockSize, DateFont, DateSize, TimeFormat, ShowDate, UpdateRate
+- Clock and date basics: ClockFont, ClockSize, DateFont, DateSize, ClockFontWeight, DateFontWeight, ClockCharacterSpacing, DateCharacterSpacing, TimeFormat, DateFormat, DateCase, ShowDate, UpdateRate
 - Glass renderer: GlassHex, GlassR, GlassG, GlassB, GlassClarity, GlassGloss, GlassWarmth, LightAngle, SheenPower
 - Clock/date depth: DepthShadow
 

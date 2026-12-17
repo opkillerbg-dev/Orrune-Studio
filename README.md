@@ -56,15 +56,16 @@ Automatic discovery checks all common Orrune locations first, then falls back to
 
 ## Skin integration status
 
-The supplied skin source currently consumes these variables:
+The supplied Orrune skin source currently consumes these variables:
 
 | Group | Confirmed variables |
 |---|---|
-| Clock/date basics | ClockFont, ClockSize, DateFont, DateSize, TimeFormat, ShowDate, UpdateRate |
+| Clock/date basics | ClockFont, ClockSize, DateFont, DateSize, TimeFormat, DateFormat, DateCase, ShowDate, UpdateRate |
+| Typography styling | ClockFontWeight, DateFontWeight, ClockCharacterSpacing, DateCharacterSpacing |
 | Glass renderer | GlassHex, GlassR, GlassG, GlassB, GlassClarity, GlassGloss, GlassWarmth, LightAngle, SheenPower |
 | Depth | DepthShadow |
 
-The supplied Orrune skin now consumes the Studio controls for clock/date font weight, clock/date character spacing, date format, and date case through Variables.inc and the corresponding Rainmeter meters/measures. Independent date colour remains a separate pending integration item; it must not be treated as applied to the desktop clock. The legacy Rainmeter Settings panel remains available as a fallback while the Studio-to-skin migration is validated on Windows.
+The supplied Orrune skin consumes the Studio controls for clock/date font weight, clock/date character spacing, date format, and date case through Variables.inc and the corresponding Rainmeter meters/measures. Independent date colour remains a separate pending integration item; it must not be treated as applied to the desktop clock. The legacy Rainmeter Settings panel remains available as a fallback while the Studio-to-skin migration is validated on Windows.
 
 The main skin still opens its original Settings panel when the clock is clicked. That panel and its Lua logic are intentionally retained as a rollback path. Do not remove or disconnect it until Studio can control every supported setting, restore saved values correctly, and pass Windows/Rainmeter testing.
 
@@ -91,7 +92,7 @@ GitHub Actions builds OrruneStudio.exe on windows-latest and uploads it as the O
 1. Install the Orrune skin and load Orrune/Orrune.ini in Rainmeter.
 2. Start Rainmeter, then open OrruneStudio.exe.
 3. On Overview, confirm Orrune is discovered. Use Browse to select the Orrune root and restart the app; use Auto Detect to restore automatic discovery.
-4. Confirm the real clock-size, font-family, date-size, time-format, date-visibility, and glass controls update the actual skin where the source currently supports them.
+4. Confirm the real clock size, font families and weights, date size and format/case, clock/date letter spacing, date visibility, and glass controls update the actual skin.
 5. Confirm the integrated typography controls update the actual Rainmeter clock. Treat independent date colour as pending until its skin binding and Studio save path are implemented.
 6. Close Studio, reload Rainmeter, and confirm committed settings remain.
 7. Confirm Variables.inc.orrune-backup exists beside Variables.inc.
