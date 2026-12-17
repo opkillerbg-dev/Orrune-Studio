@@ -237,7 +237,7 @@ fn rainmeter_config_name(root: &Path) -> Result<String, String> {
         .join("\");
 
     if config_name.is_empty()
-        || config_name.chars().any(|ch| matches!(ch, '"' | '[' | ']' | '\r' | '\n'))
+        || config_name.chars().any(|ch| ch == '"' || ch == '[' || ch == ']' || ch.is_control())
     {
         return Err("The selected folder name contains characters Rainmeter cannot safely use.".to_string());
     }
